@@ -1,0 +1,2771 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PulseVault — Social Network</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #050507;
+      color: #F8FAFC;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Spacious Quiet-Luxury Surfaces */
+    .pv-card {
+      background-color: #0E1015;
+      border: 1px solid #262B38;
+      border-radius: 24px;
+    }
+    .pv-elevated {
+      background-color: #161922;
+      border: 1px solid #262B38;
+      border-radius: 20px;
+    }
+    .pv-story-ring {
+      background: linear-gradient(135deg, #D4AF37 0%, #F8FAFC 50%, #6366F1 100%);
+      padding: 3px;
+    }
+    .pv-story-seen {
+      background: #262B38;
+      padding: 2.5px;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.32); }
+      100% { transform: scale(1); }
+    }
+    .animate-heart {
+      animation: heartPop 0.28s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#050507] text-[#F8FAFC] flex justify-center">
+
+  <!-- ==================== 1. CLEAN SPACIOUS ENTRY GATE ==================== -->
+  <div id="entryGate" class="fixed inset-0 z-50 bg-[#050507] flex items-center justify-center p-5 overflow-y-auto">
+    <div class="w-full max-w-[460px] pv-card p-6 sm:p-8 space-y-6 animate-fade-up my-auto shadow-2xl">
+      <!-- App Identity -->
+      <div class="flex flex-col items-center text-center space-y-3 pt-1">
+        <div id="gateLogoContainer" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#D4AF37] to-[#9A7B1C] text-[#050507] flex items-center justify-center font-extrabold text-xl shadow-lg overflow-hidden">
+          PV
+        </div>
+        <div>
+          <h1 id="gateAppTitle" class="text-2xl font-extrabold tracking-tight text-[#F8FAFC]">PulseVault</h1>
+          <p id="gateAppTagline" class="text-sm text-[#94A3B8] mt-1">Spacious Social · Stories · Chat · Calls · AI</p>
+        </div>
+      </div>
+
+      <!-- Option 1: 1-Click Demo Mode -->
+      <div class="pv-elevated p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Instant Preview</span>
+          <span class="text-xs text-[#94A3B8]">No signup needed</span>
+        </div>
+        <button type="button" onclick="enterDemoMode()" class="w-full h-13 py-3.5 px-5 rounded-2xl bg-[#D4AF37] hover:bg-[#E4C14B] text-[#050507] font-extrabold text-base flex items-center justify-center gap-2.5 transition shadow-lg">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Demo Mode (1-Click Preview)</span>
+        </button>
+      </div>
+
+      <!-- Option 2: Normal User Sign In / Create Account -->
+      <form onsubmit="handleUserSignIn(event)" class="pv-elevated p-5 space-y-4">
+        <div class="text-sm font-bold text-[#F8FAFC]">Sign In / Create Account</div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#94A3B8] mb-1.5">Display Name</label>
+            <input id="loginNameInput" type="text" required placeholder="e.g. Zayd Malik" class="w-full h-12 px-4 rounded-2xl bg-[#050507] border border-[#262B38] text-base text-[#F8FAFC] placeholder-[#94A3B8]/50 focus:outline-none focus:border-[#D4AF37]" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[#94A3B8] mb-1.5">Username (@handle)</label>
+            <input id="loginHandleInput" type="text" placeholder="@zayd.m" class="w-full h-12 px-4 rounded-2xl bg-[#050507] border border-[#262B38] text-base text-[#F8FAFC] placeholder-[#94A3B8]/50 focus:outline-none focus:border-[#D4AF37]" />
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-xs text-[#94A3B8]">Optional Profile Photo</span>
+            <label class="px-4 py-2 rounded-xl bg-[#0E1015] hover:bg-[#1C202B] border border-[#262B38] text-xs font-bold text-[#E2E8F0] cursor-pointer transition">
+              <span id="loginAvatarStatus">Choose Photo</span>
+              <input type="file" accept="image/*" onchange="handleLoginAvatarUpload(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full h-13 py-3.5 px-5 rounded-2xl bg-[#F8FAFC] hover:bg-white text-[#050507] font-extrabold text-base transition">
+          Continue to App
+        </button>
+      </form>
+
+      <!-- Option 3: Subtle Owner Access Trigger -->
+      <div class="pt-1 flex justify-center">
+        <button type="button" onclick="openOwnerGateModal()" class="py-2.5 px-4 rounded-xl text-xs font-semibold text-[#94A3B8] hover:text-[#D4AF37] flex items-center gap-2 transition">
+          <svg class="w-4 h-4 text-[#D4AF37]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span>Owner Access</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. MAIN SPACIOUS APP SHELL ==================== -->
+  <div id="appShell" class="hidden w-full max-w-[540px] min-h-screen bg-[#050507] sm:border-x sm:border-[#262B38] flex flex-col relative">
+
+    <!-- STICKY TOP BAR (48px x 48px Touch Targets, Spacious & Uncluttered) -->
+    <header class="sticky top-0 z-30 bg-[#050507]/95 backdrop-blur-xl border-b border-[#262B38] px-4 py-3">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Brand Logo + Name -->
+        <button type="button" onclick="navigateTo('feed')" class="flex items-center gap-3 min-w-0 text-left">
+          <div id="topLogoContainer" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#D4AF37] to-[#9A7B1C] text-[#050507] flex items-center justify-center font-extrabold text-sm shrink-0 overflow-hidden shadow">
+            PV
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="topAppTitle" class="text-lg font-extrabold tracking-tight text-[#F8FAFC] truncate">PulseVault</span>
+              <span id="demoPillBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#D4AF37]/20 text-[#D4AF37] border border-[#D4AF37]/40 shrink-0">Demo</span>
+            </div>
+            <p id="topAppSubtitle" class="text-xs text-[#94A3B8] truncate">@guest</p>
+          </div>
+        </button>
+
+        <!-- Right Action Icons (Large 48x48 Touch Targets) -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Owner Shield Button (Visible ONLY when Owner is authenticated) -->
+          <button id="topOwnerShieldBtn" type="button" onclick="openOwnerConsoleModal()" title="Owner Control Center" class="hidden w-12 h-12 rounded-2xl bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 border border-[#D4AF37]/50 text-[#D4AF37] flex items-center justify-center transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </button>
+
+          <!-- AI Assistant Drawer Trigger -->
+          <button type="button" onclick="openAiDrawer()" title="AI Assistant" class="w-12 h-12 rounded-2xl bg-[#161922] hover:bg-[#1E222E] border border-[#262B38] text-[#E2E8F0] flex items-center justify-center transition">
+            <svg class="w-6 h-6 text-[#D4AF37]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </button>
+
+          <!-- Switch / Exit to Entry Gate -->
+          <button type="button" onclick="exitToEntryGate()" title="Switch Account / Gate" class="w-12 h-12 rounded-2xl bg-[#161922] hover:bg-[#1E222E] border border-[#262B38] text-[#94A3B8] hover:text-[#F8FAFC] flex items-center justify-center transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Impersonation Return Bar (When Owner inspects a user account) -->
+      <div id="impersonationBanner" class="hidden mt-3 p-3.5 rounded-2xl bg-[#D4AF37]/15 border border-[#D4AF37]/50 flex items-center justify-between gap-3">
+        <span class="text-xs font-semibold text-[#F8FAFC] truncate">
+          Inspecting Account: <strong id="impersonationUserLabel" class="text-[#D4AF37]"></strong>
+        </span>
+        <button type="button" onclick="exitImpersonationMode()" class="px-3.5 py-2 rounded-xl bg-[#D4AF37] text-[#050507] text-xs font-extrabold shrink-0">
+          Return to Owner
+        </button>
+      </div>
+
+      <!-- Global Owner Announcement Banner -->
+      <div id="globalNoticeBanner" class="hidden mt-3 p-3.5 rounded-2xl bg-[#161922] border border-[#262B38] flex items-center justify-between gap-3">
+        <p id="globalNoticeText" class="text-xs text-[#E2E8F0] leading-relaxed"></p>
+        <button type="button" onclick="dismissGlobalNotice()" class="px-2.5 py-1 rounded-lg text-xs font-bold text-[#94A3B8] hover:text-[#F8FAFC] shrink-0">
+          Hide
+        </button>
+      </div>
+    </header>
+
+    <!-- TOAST FEEDBACK PILL -->
+    <div id="toastNotification" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[420px] pointer-events-none">
+      <div class="px-5 py-3.5 rounded-2xl bg-[#161922] border border-[#D4AF37]/50 text-sm font-semibold text-[#F8FAFC] shadow-2xl flex items-center justify-between gap-3">
+        <span id="toastMessage" class="truncate"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-[#D4AF37] shrink-0"></span>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT WORKSPACE (Generous bottom padding for 5-tab bar) -->
+    <main class="flex-1 pb-28">
+
+      <!-- ==================== TAB 1: FEED & STORIES ==================== -->
+      <section id="view-feed" class="app-view px-4 py-5 space-y-6">
+        <!-- Spacious Horizontal Stories Bar -->
+        <div class="pv-card p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-[#94A3B8]">Stories</h2>
+            <button type="button" onclick="openCreateWithMode('story')" class="text-sm font-bold text-[#D4AF37] hover:underline">
+              + Add Story
+            </button>
+          </div>
+          <div id="storiesRail" class="flex items-start gap-4 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <!-- Clean Feed Filter Pills -->
+        <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar">
+          <button type="button" data-feed-filter="all" onclick="changeFeedFilter('all')" class="feed-pill h-10 px-5 rounded-full text-sm font-extrabold bg-[#F8FAFC] text-[#050507] shrink-0 transition">
+            For You
+          </button>
+          <button type="button" data-feed-filter="following" onclick="changeFeedFilter('following')" class="feed-pill h-10 px-5 rounded-full text-sm font-semibold bg-[#0E1015] text-[#94A3B8] border border-[#262B38] shrink-0 transition">
+            Following
+          </button>
+          <button type="button" data-feed-filter="photos" onclick="changeFeedFilter('photos')" class="feed-pill h-10 px-5 rounded-full text-sm font-semibold bg-[#0E1015] text-[#94A3B8] border border-[#262B38] shrink-0 transition">
+            Photos
+          </button>
+          <button type="button" data-feed-filter="polls" onclick="changeFeedFilter('polls')" class="feed-pill h-10 px-5 rounded-full text-sm font-semibold bg-[#0E1015] text-[#94A3B8] border border-[#262B38] shrink-0 transition">
+            Polls
+          </button>
+        </div>
+
+        <!-- Spacious Post Stream -->
+        <div id="feedPostsList" class="space-y-6"></div>
+      </section>
+
+      <!-- ==================== TAB 2: SEARCH & EXPLORE ==================== -->
+      <section id="view-search" class="app-view hidden px-4 py-5 space-y-6">
+        <div class="pv-card p-5 space-y-4">
+          <h2 class="text-lg font-extrabold text-[#F8FAFC]">Explore People &amp; Posts</h2>
+          <div class="relative">
+            <svg class="w-5 h-5 text-[#94A3B8] absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="exploreSearchInput" type="text" oninput="renderExploreView()" placeholder="Search members, @handles, or posts..." class="w-full h-12 pl-12 pr-4 rounded-2xl bg-[#050507] border border-[#262B38] text-base text-[#F8FAFC] placeholder-[#94A3B8]/50 focus:outline-none focus:border-[#D4AF37]" />
+          </div>
+        </div>
+
+        <div class="space-y-3.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#94A3B8] px-1">Member Directory</h3>
+          <div id="exploreMembersList" class="space-y-3.5"></div>
+        </div>
+
+        <div class="space-y-3.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#94A3B8] px-1">Posts</h3>
+          <div id="explorePostsList" class="space-y-6"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: CREATE / CAMERA (+) ==================== -->
+      <section id="view-create" class="app-view hidden px-4 py-5 space-y-6">
+        <div class="pv-card p-6 space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-lg font-extrabold text-[#F8FAFC]">Create New</h2>
+            <div class="flex items-center gap-2 bg-[#050507] p-1 rounded-2xl border border-[#262B38]">
+              <button type="button" id="createTabPost" onclick="setCreateMode('post')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#F8FAFC] text-[#050507] transition">
+                Feed Post
+              </button>
+              <button type="button" id="createTabStory" onclick="setCreateMode('story')" class="px-4 py-2 rounded-xl text-xs font-semibold text-[#94A3B8] transition">
+                Story
+              </button>
+            </div>
+          </div>
+
+          <form onsubmit="submitNewCreation(event)" class="space-y-5">
+            <div>
+              <label class="block text-xs font-semibold text-[#94A3B8] mb-2">Caption or Thought</label>
+              <textarea id="createCaptionInput" rows="3" placeholder="Write something memorable..." class="w-full p-4 rounded-2xl bg-[#050507] border border-[#262B38] text-base text-[#F8FAFC] placeholder-[#94A3B8]/50 focus:outline-none focus:border-[#D4AF37]"></textarea>
+            </div>
+
+            <!-- Camera, Gallery Upload & Sample Photo Fallback -->
+            <div class="pv-elevated p-4 space-y-4">
+              <div class="text-xs font-bold text-[#E2E8F0]">Add Photo or Camera Snapshot</div>
+              <div class="grid grid-cols-3 gap-2.5">
+                <button type="button" onclick="openLiveCameraModal()" class="h-12 px-3 rounded-2xl bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 border border-[#D4AF37]/45 text-[#D4AF37] text-xs font-extrabold flex flex-col items-center justify-center gap-1 transition">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span>Camera</span>
+                </button>
+
+                <label class="h-12 px-3 rounded-2xl bg-[#0E1015] hover:bg-[#1C202B] border border-[#262B38] text-[#F8FAFC] text-xs font-extrabold flex flex-col items-center justify-center gap-1 cursor-pointer transition">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  <span>Gallery</span>
+                  <input id="createGalleryInput" type="file" accept="image/*" onchange="handleCreatePhotoUpload(event)" class="hidden" />
+                </label>
+
+                <button type="button" onclick="generateSampleStudioPhoto()" class="h-12 px-3 rounded-2xl bg-[#0E1015] hover:bg-[#1C202B] border border-[#262B38] text-[#E2E8F0] text-xs font-extrabold flex flex-col items-center justify-center gap-1 transition">
+                  <svg class="w-5 h-5 text-[#94A3B8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                  </svg>
+                  <span>Sample</span>
+                </button>
+              </div>
+
+              <!-- Preview Container -->
+              <div id="createPreviewBox" class="hidden relative rounded-2xl overflow-hidden border border-[#262B38]">
+                <img id="createPreviewImage" src="" alt="Preview" class="w-full max-h-72 object-cover block" />
+                <button type="button" onclick="clearCreatePreview()" class="absolute top-3 right-3 px-3.5 py-2 rounded-xl bg-black/80 text-xs font-bold text-rose-300 border border-rose-500/40">
+                  Remove
+                </button>
+              </div>
+            </div>
+
+            <!-- Optional Poll Creator (Feed Post Mode) -->
+            <div id="createPollWrapper" class="pv-elevated p-4 space-y-3">
+              <div class="text-xs font-bold text-[#94A3B8]">Optional Poll (Fill both choices)</div>
+              <input id="createPollChoiceA" type="text" placeholder="Choice 1" class="w-full h-11 px-4 rounded-xl bg-[#050507] border border-[#262B38] text-sm text-[#F8FAFC]" />
+              <input id="createPollChoiceB" type="text" placeholder="Choice 2" class="w-full h-11 px-4 rounded-xl bg-[#050507] border border-[#262B38] text-sm text-[#F8FAFC]" />
+            </div>
+
+            <button type="submit" id="createSubmitButton" class="w-full h-13 py-3.5 rounded-2xl bg-[#F8FAFC] hover:bg-white text-[#050507] font-extrabold text-base transition">
+              Publish Feed Post
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: CHAT & CALLS (WHATSAPP-STYLE) ==================== -->
+      <section id="view-chat" class="app-view hidden">
+        <!-- Conversation List -->
+        <div id="chatConversationsListView" class="px-4 py-5 space-y-5">
+          <div class="flex items-center justify-between px-1">
+            <div>
+              <h2 class="text-lg font-extrabold text-[#F8FAFC]">Messages</h2>
+              <p class="text-xs text-[#94A3B8]">Direct chats, photos, voice notes &amp; calls</p>
+            </div>
+            <button type="button" onclick="startNewChatRoom()" class="h-11 px-4 rounded-2xl bg-[#161922] hover:bg-[#1E222E] border border-[#262B38] text-xs font-extrabold text-[#D4AF37]">
+              + New Chat
+            </button>
+          </div>
+          <div id="chatThreadsContainer" class="space-y-3.5"></div>
+        </div>
+
+        <!-- Full-Height Active Thread -->
+        <div id="chatActiveThreadView" class="hidden flex flex-col h-[calc(100vh-154px)]">
+          <div class="px-4 py-3.5 bg-[#0E1015] border-b border-[#262B38] flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+              <button type="button" onclick="backToConversationsList()" class="w-11 h-11 rounded-2xl hover:bg-[#161922] flex items-center justify-center text-[#F8FAFC] shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <div id="activeChatAvatar" class="w-11 h-11 rounded-full bg-[#161922] border border-[#262B38] flex items-center justify-center text-sm font-extrabold text-[#D4AF37] shrink-0"></div>
+              <div class="min-w-0">
+                <div id="activeChatName" class="text-base font-extrabold text-[#F8FAFC] truncate"></div>
+                <div id="activeChatStatus" class="text-xs text-emerald-400 truncate">Online</div>
+              </div>
+            </div>
+
+            <!-- Large Voice Call & Video Call Buttons -->
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="initiateCall('voice')" title="Voice Call" class="w-12 h-12 rounded-2xl bg-[#161922] hover:bg-emerald-500/20 border border-[#262B38] text-emerald-400 flex items-center justify-center transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+              </button>
+              <button type="button" onclick="initiateCall('video')" title="Video Call" class="w-12 h-12 rounded-2xl bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 border border-[#D4AF37]/45 text-[#D4AF37] flex items-center justify-center transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="activeChatMessages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-[#050507]"></div>
+
+          <!-- Spacious Message Composer (Photo + Voice Note + Text) -->
+          <form onsubmit="sendTextMessage(event)" class="p-3.5 bg-[#0E1015] border-t border-[#262B38] flex items-center gap-2 shrink-0">
+            <label title="Send Photo" class="w-11 h-11 rounded-2xl bg-[#161922] hover:bg-[#1E222E] border border-[#262B38] flex items-center justify-center text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <input type="file" accept="image/*" onchange="sendPhotoMessage(event)" class="hidden" />
+            </label>
+
+            <button type="button" onclick="sendVoiceNoteMessage()" title="Send Voice Note" class="w-11 h-11 rounded-2xl bg-[#161922] hover:bg-[#1E222E] border border-[#262B38] flex items-center justify-center text-[#D4AF37] shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+              </svg>
+            </button>
+
+            <input id="chatMessageInput" type="text" placeholder="Message..." class="flex-1 h-11 px-4 rounded-2xl bg-[#050507] border border-[#262B38] text-sm text-[#F8FAFC] placeholder-[#94A3B8]/50 focus:outline-none focus:border-[#D4AF37]" />
+
+            <button type="submit" class="h-11 px-5 rounded-2xl bg-[#F8FAFC] text-[#050507] font-extrabold text-sm shrink-0">
+              Send
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: ACCOUNT / PROFILE ==================== -->
+      <section id="view-profile" class="app-view hidden px-4 py-5 space-y-6">
+        <div class="pv-card p-6 space-y-5">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4 min-w-0">
+              <div id="profileAvatarBox" class="w-18 h-18 w-[72px] h-[72px] rounded-full bg-[#161922] border-2 border-[#D4AF37] flex items-center justify-center text-xl font-extrabold text-[#D4AF37] shrink-0 overflow-hidden"></div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 id="profileDisplayName" class="text-xl font-extrabold text-[#F8FAFC] truncate"></h2>
+                  <span id="profileDemoChip" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#D4AF37]/20 text-[#D4AF37] border border-[#D4AF37]/40">Demo Guest</span>
+                </div>
+                <p id="profileHandleText" class="text-sm text-[#94A3B8] truncate mt-0.5"></p>
+                <div id="profileBadgesContainer" class="flex flex-wrap gap-1.5 mt-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <p id="profileBioText" class="text-sm text-[#E2E8F0] leading-relaxed"></p>
+
+          <!-- Clean Instagram-style Stats -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="pv-elevated p-3.5 text-center">
+              <div id="statPostsCount" class="text-lg font-extrabold text-[#F8FAFC]">0</div>
+              <div class="text-xs text-[#94A3B8] mt-0.5">Posts</div>
+            </div>
+            <div class="pv-elevated p-3.5 text-center">
+              <div id="statFollowersCount" class="text-lg font-extrabold text-[#F8FAFC]">128</div>
+              <div class="text-xs text-[#94A3B8] mt-0.5">Followers</div>
+            </div>
+            <div class="pv-elevated p-3.5 text-center">
+              <div id="statFollowingCount" class="text-lg font-extrabold text-[#F8FAFC]">0</div>
+              <div class="text-xs text-[#94A3B8] mt-0.5">Following</div>
+            </div>
+          </div>
+
+          <!-- Action Row -->
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="toggleProfileEditForm()" class="h-12 rounded-2xl bg-[#161922] hover:bg-[#1E222E] border border-[#262B38] text-sm font-bold text-[#F8FAFC] transition">
+              Edit Profile
+            </button>
+            <button type="button" onclick="exitToEntryGate()" class="h-12 rounded-2xl bg-[#161922] hover:bg-[#1E222E] border border-[#262B38] text-sm font-bold text-[#D4AF37] transition">
+              Switch / Logout
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Edit Profile Card -->
+        <form id="profileEditForm" onsubmit="saveProfileEdit(event)" class="hidden pv-card p-5 space-y-4">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#D4AF37]">Update Profile</h3>
+          <div>
+            <label class="block text-xs text-[#94A3B8] mb-1.5">Display Name</label>
+            <input id="editProfileName" type="text" required class="w-full h-12 px-4 rounded-2xl bg-[#050507] border border-[#262B38] text-base text-[#F8FAFC]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#94A3B8] mb-1.5">Username (@handle)</label>
+            <input id="editProfileHandle" type="text" required class="w-full h-12 px-4 rounded-2xl bg-[#050507] border border-[#262B38] text-base text-[#F8FAFC]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#94A3B8] mb-1.5">Bio</label>
+            <input id="editProfileBio" type="text" class="w-full h-12 px-4 rounded-2xl bg-[#050507] border border-[#262B38] text-base text-[#F8FAFC]" />
+          </div>
+          <button type="submit" class="w-full h-12 rounded-2xl bg-[#F8FAFC] text-[#050507] font-extrabold text-sm">
+            Save Changes
+          </button>
+        </form>
+
+        <!-- My Posts / Saved Switcher -->
+        <div class="flex items-center gap-3">
+          <button type="button" id="profTabMine" onclick="switchProfileSubTab('mine')" class="flex-1 h-12 rounded-2xl bg-[#F8FAFC] text-[#050507] text-sm font-extrabold transition">
+            My Posts
+          </button>
+          <button type="button" id="profTabSaved" onclick="switchProfileSubTab('saved')" class="flex-1 h-12 rounded-2xl bg-[#0E1015] text-[#94A3B8] border border-[#262B38] text-sm font-bold transition">
+            Saved
+          </button>
+        </div>
+
+        <div id="profilePostsContainer" class="space-y-6"></div>
+      </section>
+    </main>
+
+    <!-- SPACIOUS 5-TAB BOTTOM NAVIGATION BAR (48px x 48px Touch Targets, 24px-28px Icons) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[540px] z-30 bg-[#050507]/95 backdrop-blur-xl border-t border-[#262B38] px-3 py-2">
+      <div class="grid grid-cols-5 items-center justify-items-center">
+        <!-- 1. Feed -->
+        <button type="button" id="tabBtn-feed" onclick="navigateTo('feed')" aria-label="Feed" class="nav-tab-btn w-14 h-12 rounded-2xl flex items-center justify-center text-[#F8FAFC] transition">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </button>
+
+        <!-- 2. Search -->
+        <button type="button" id="tabBtn-search" onclick="navigateTo('search')" aria-label="Search" class="nav-tab-btn w-14 h-12 rounded-2xl flex items-center justify-center text-[#94A3B8] hover:text-[#F8FAFC] transition">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </button>
+
+        <!-- 3. Create / Camera (+) -->
+        <button type="button" id="tabBtn-create" onclick="navigateTo('create')" aria-label="Create" class="nav-tab-btn w-14 h-12 rounded-2xl bg-[#161922] border border-[#262B38] flex items-center justify-center text-[#D4AF37] hover:scale-105 transition">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 4v16m8-8H4" />
+          </svg>
+        </button>
+
+        <!-- 4. Chat -->
+        <button type="button" id="tabBtn-chat" onclick="navigateTo('chat')" aria-label="Chat" class="nav-tab-btn relative w-14 h-12 rounded-2xl flex items-center justify-center text-[#94A3B8] hover:text-[#F8FAFC] transition">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          </svg>
+          <span id="navUnreadDot" class="hidden absolute top-2 right-3 w-2.5 h-2.5 rounded-full bg-[#D4AF37]"></span>
+        </button>
+
+        <!-- 5. Account / Profile -->
+        <button type="button" id="tabBtn-profile" onclick="navigateTo('profile')" aria-label="Profile" class="nav-tab-btn w-14 h-12 rounded-2xl flex items-center justify-center text-[#94A3B8] hover:text-[#F8FAFC] transition">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL 1: DUAL-FACTOR SHA-256 OWNER GATE ==================== -->
+  <div id="ownerGateModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-5">
+    <div class="w-full max-w-[420px] pv-card p-6 sm:p-7 space-y-5 border-[#D4AF37]/50 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">SHA-256 Protected</span>
+          <h3 class="text-xl font-extrabold text-[#F8FAFC] mt-0.5">Owner Verification</h3>
+        </div>
+        <button type="button" onclick="closeOwnerGateModal()" class="w-11 h-11 rounded-2xl hover:bg-[#161922] flex items-center justify-center text-[#94A3B8]">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="verifyOwnerCredentials(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-[#94A3B8] mb-1.5">6-Digit Owner PIN</label>
+          <input id="ownerGatePinInput" type="password" inputmode="numeric" maxlength="6" required placeholder="••••••" class="w-full h-12 px-4 rounded-2xl bg-[#050507] border border-[#262B38] text-base tracking-widest text-[#F8FAFC] focus:outline-none focus:border-[#D4AF37]" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#94A3B8] mb-1.5">Hard Alphanumeric Passcode</label>
+          <input id="ownerGatePassInput" type="password" required placeholder="Enter hard passcode" class="w-full h-12 px-4 rounded-2xl bg-[#050507] border border-[#262B38] text-base text-[#F8FAFC] focus:outline-none focus:border-[#D4AF37]" />
+        </div>
+
+        <div id="ownerGateErrorBox" class="hidden p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200">
+          Verification failed. Check both your 6-digit PIN and hard passcode.
+        </div>
+
+        <button type="submit" class="w-full h-13 py-3.5 rounded-2xl bg-[#D4AF37] hover:bg-[#E4C14B] text-[#050507] font-extrabold text-base transition">
+          Unlock Owner Center
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: OWNER CONTROL CENTER ==================== -->
+  <div id="ownerConsoleModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex justify-center overflow-y-auto p-4 sm:p-6">
+    <div class="w-full max-w-[540px] pv-card p-6 space-y-6 my-auto border-[#D4AF37]/50 animate-fade-up">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#262B38]">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Master Control</span>
+          <h2 class="text-xl font-extrabold text-[#F8FAFC]">Owner Control Center</h2>
+        </div>
+        <button type="button" onclick="closeOwnerConsoleModal()" class="w-11 h-11 rounded-2xl bg-[#161922] text-[#F8FAFC] flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 1. Live Brand Customizer -->
+      <form onsubmit="ownerApplyBrandSettings(event)" class="pv-elevated p-5 space-y-4">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#D4AF37]">1. Live Brand Customizer</h3>
+        <div>
+          <label class="block text-xs text-[#94A3B8] mb-1.5">App Name</label>
+          <input id="ownerBrandNameField" type="text" required class="w-full h-12 px-4 rounded-2xl bg-[#050507] border border-[#262B38] text-base text-[#F8FAFC]" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#94A3B8] mb-1.5">App Tagline</label>
+          <input id="ownerBrandTaglineField" type="text" required class="w-full h-12 px-4 rounded-2xl bg-[#050507] border border-[#262B38] text-sm text-[#F8FAFC]" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-[#94A3B8] mb-1.5">Sleek Emblem / Monogram</label>
+            <select id="ownerBrandEmblemSelect" class="w-full h-12 px-3 rounded-2xl bg-[#050507] border border-[#262B38] text-sm text-[#F8FAFC]">
+              <option value="PV">Monogram (PV)</option>
+              <option value="crown">Luxury Crown Emblem</option>
+              <option value="diamond">Diamond Crest Emblem</option>
+              <option value="shield">Vault Shield Emblem</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-[#94A3B8] mb-1.5">Upload Custom Logo</label>
+            <label class="w-full h-12 px-3 rounded-2xl bg-[#0E1015] hover:bg-[#1C202B] border border-[#262B38] text-xs font-bold text-[#F8FAFC] flex items-center justify-center cursor-pointer">
+              Upload Image
+              <input type="file" accept="image/*" onchange="ownerUploadCustomLogo(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button type="submit" class="flex-1 h-12 rounded-2xl bg-[#F8FAFC] text-[#050507] font-extrabold text-sm">
+            Apply Branding
+          </button>
+          <button type="button" onclick="ownerResetLogoImage()" class="h-12 px-4 rounded-2xl bg-[#0E1015] border border-[#262B38] text-xs font-bold text-[#94A3B8]">
+            Use Emblem
+          </button>
+        </div>
+      </form>
+
+      <!-- 2. Badges Control Center -->
+      <div class="pv-elevated p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#D4AF37]">2. Badges Control Center</h3>
+          <button type="button" onclick="ownerClearAllBadges()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-bold text-rose-300">
+            Delete All Badges
+          </button>
+        </div>
+
+        <form onsubmit="ownerCreateBadge(event)" class="flex items-center gap-2">
+          <input id="ownerBadgeTitleInput" type="text" required placeholder="Badge title (e.g. VIP, Founder)" class="flex-1 h-11 px-3.5 rounded-xl bg-[#050507] border border-[#262B38] text-sm text-[#F8FAFC]" />
+          <select id="ownerBadgeToneSelect" class="h-11 px-3 rounded-xl bg-[#050507] border border-[#262B38] text-xs text-[#F8FAFC]">
+            <option value="gold">Gold</option>
+            <option value="platinum">Platinum</option>
+            <option value="emerald">Emerald</option>
+          </select>
+          <button type="submit" class="h-11 px-4 rounded-xl bg-[#D4AF37] text-[#050507] text-xs font-extrabold">
+            Add
+          </button>
+        </form>
+
+        <div id="ownerActiveBadgesList" class="space-y-2"></div>
+
+        <div class="pt-3 border-t border-[#262B38] space-y-2.5">
+          <div class="text-xs font-bold text-[#94A3B8]">Assign / Remove Badges on Members</div>
+          <div id="ownerMemberBadgeMatrix" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- 3. User & Content Moderation + Impersonate -->
+      <div class="pv-elevated p-5 space-y-4">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#F8FAFC]">3. Members &amp; Impersonation</h3>
+        <div id="ownerMembersModerationList" class="space-y-2.5"></div>
+      </div>
+
+      <div class="pv-elevated p-5 space-y-4">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-rose-300">4. Stories &amp; Posts Moderation</h3>
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-[#94A3B8]">Stories</div>
+          <div id="ownerStoriesModerationList" class="space-y-2"></div>
+        </div>
+        <div class="space-y-2 pt-3 border-t border-[#262B38]">
+          <div class="text-xs font-semibold text-[#94A3B8]">Posts</div>
+          <div id="ownerPostsModerationList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- 5. Global Announcement -->
+      <form onsubmit="ownerSetGlobalNotice(event)" class="pv-elevated p-5 space-y-3">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#E2E8F0]">5. Global Announcement Banner</h3>
+        <div class="flex items-center gap-2">
+          <input id="ownerNoticeInput" type="text" placeholder="Announcement message..." class="flex-1 h-11 px-4 rounded-xl bg-[#050507] border border-[#262B38] text-sm text-[#F8FAFC]" />
+          <button type="submit" class="h-11 px-4 rounded-xl bg-[#F8FAFC] text-[#050507] text-xs font-extrabold">Post</button>
+        </div>
+      </form>
+
+      <!-- 6. Security Settings (SHA-256 PIN & Hard Passcode) -->
+      <form onsubmit="ownerUpdateSecurityHashes(event)" class="pv-elevated p-5 space-y-4 border-[#D4AF37]/40">
+        <div>
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#D4AF37]">6. Security Settings (SHA-256)</h3>
+          <p class="text-xs text-[#94A3B8] mt-1">Default Owner PIN: <code class="text-[#D4AF37] font-mono">842910</code> · Default Hard Passcode: <code class="text-[#D4AF37] font-mono">Pulse#Vault@2026!</code></p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-[#94A3B8] mb-1">New 6-Digit PIN</label>
+            <input id="ownerNewPinField" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6 digits" class="w-full h-11 px-3.5 rounded-xl bg-[#050507] border border-[#262B38] text-sm text-[#F8FAFC]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#94A3B8] mb-1">New Hard Passcode</label>
+            <input id="ownerNewPasscodeField" type="text" minlength="8" required placeholder="Min 8 chars" class="w-full h-11 px-3.5 rounded-xl bg-[#050507] border border-[#262B38] text-sm text-[#F8FAFC]" />
+          </div>
+        </div>
+        <button type="submit" class="w-full h-12 rounded-2xl bg-[#D4AF37] text-[#050507] font-extrabold text-sm">
+          Compute SHA-256 &amp; Update Credentials
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: LIVE CAMERA CAPTURE ==================== -->
+  <div id="liveCameraModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-[440px] pv-card p-5 space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-[#F8FAFC]">Camera Capture</h3>
+        <button type="button" onclick="closeLiveCameraModal()" class="w-11 h-11 rounded-2xl hover:bg-[#161922] flex items-center justify-center text-[#94A3B8]">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="relative rounded-2xl overflow-hidden bg-[#050507] border border-[#262B38] aspect-[4/3] flex items-center justify-center">
+        <video id="cameraVideoStream" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <div id="cameraBlockedFallback" class="hidden p-6 text-center space-y-2">
+          <p class="text-sm font-bold text-[#D4AF37]">Camera unavailable in this preview frame.</p>
+          <p class="text-xs text-[#94A3B8]">Tap "Snap Studio Frame" below to capture a high-res card.</p>
+        </div>
+        <canvas id="cameraHiddenCanvas" class="hidden"></canvas>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="switchCameraFacing()" class="h-12 px-4 rounded-2xl bg-[#161922] border border-[#262B38] text-sm font-bold text-[#F8FAFC]">
+          Flip
+        </button>
+        <button type="button" id="cameraCaptureActionBtn" onclick="takeCameraSnapshot()" class="flex-1 h-12 rounded-2xl bg-[#D4AF37] text-[#050507] font-extrabold text-sm">
+          Capture Snapshot
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: FULL-SCREEN STORY VIEWER ==================== -->
+  <div id="storyViewerModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center">
+    <div class="w-full max-w-[460px] h-full sm:h-[88vh] sm:rounded-3xl bg-[#0E1015] border border-[#262B38] flex flex-col justify-between overflow-hidden relative">
+      <div class="p-4 space-y-3 z-10 bg-gradient-to-b from-black/85 to-transparent">
+        <div id="storyProgressSegments" class="flex items-center gap-1.5"></div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div id="storyViewerAvatar" class="w-10 h-10 rounded-full bg-[#161922] border border-[#262B38] flex items-center justify-center text-xs font-extrabold text-[#D4AF37]"></div>
+            <div>
+              <div id="storyViewerName" class="text-sm font-extrabold text-[#F8FAFC]"></div>
+              <div id="storyViewerTime" class="text-xs text-[#94A3B8]"></div>
+            </div>
+          </div>
+          <button type="button" onclick="closeStoryViewerModal()" class="w-11 h-11 rounded-full bg-black/60 text-[#F8FAFC] flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 flex flex-col items-center justify-center px-6 text-center relative select-none">
+        <button type="button" onclick="advanceStory(-1)" class="absolute left-0 top-0 bottom-0 w-1/4 z-10"></button>
+        <button type="button" onclick="advanceStory(1)" class="absolute right-0 top-0 bottom-0 w-1/4 z-10"></button>
+
+        <div class="w-full max-w-[360px] pv-card p-5 space-y-4 shadow-2xl">
+          <div id="storyMediaWrapper" class="hidden rounded-2xl overflow-hidden border border-[#262B38]">
+            <img id="storyMediaImage" src="" alt="Story" class="w-full max-h-72 object-cover block" />
+          </div>
+          <p id="storyCaptionDisplay" class="text-base font-bold text-[#F8FAFC] leading-relaxed"></p>
+          <div id="storyReactionsSummary" class="text-xs text-[#D4AF37]"></div>
+        </div>
+      </div>
+
+      <form onsubmit="sendStoryDirectReply(event)" class="p-4 bg-black/85 border-t border-[#262B38] space-y-3 z-20">
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="addStoryEmojiReaction('❤️')" class="flex-1 h-11 rounded-2xl bg-[#161922] text-lg">❤️</button>
+          <button type="button" onclick="addStoryEmojiReaction('🔥')" class="flex-1 h-11 rounded-2xl bg-[#161922] text-lg">🔥</button>
+          <button type="button" onclick="addStoryEmojiReaction('✨')" class="flex-1 h-11 rounded-2xl bg-[#161922] text-lg">✨</button>
+          <button type="button" onclick="addStoryEmojiReaction('👏')" class="flex-1 h-11 rounded-2xl bg-[#161922] text-lg">👏</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="storyDirectReplyInput" type="text" placeholder="Reply to story..." class="flex-1 h-11 px-4 rounded-2xl bg-[#161922] border border-[#262B38] text-sm text-[#F8FAFC]" />
+          <button type="submit" class="h-11 px-5 rounded-2xl bg-[#D4AF37] text-[#050507] text-sm font-extrabold">Send</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: VOICE & VIDEO CALL OVERLAY ==================== -->
+  <div id="callSessionModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-[440px] pv-card p-6 space-y-6 text-center border-[#D4AF37]/45 animate-fade-up">
+      <div class="flex items-center justify-between text-left">
+        <div>
+          <span id="callSessionBadge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/40">Voice Call</span>
+          <h3 id="callSessionPeerName" class="text-xl font-extrabold text-[#F8FAFC] mt-2">Peer</h3>
+          <p id="callSessionTimer" class="text-sm text-emerald-400 font-mono mt-0.5">00:00 · Connected</p>
+        </div>
+        <button type="button" onclick="hangupCallSession()" class="w-11 h-11 rounded-2xl bg-[#161922] text-[#94A3B8] flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="relative rounded-2xl overflow-hidden bg-[#050507] border border-[#262B38] h-60 flex flex-col items-center justify-center">
+        <video id="callSessionVideo" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
+        <div id="callSessionAudioCard" class="flex flex-col items-center gap-3 p-4">
+          <div id="callSessionAvatar" class="w-20 h-20 rounded-full bg-[#161922] border-2 border-[#D4AF37] flex items-center justify-center text-2xl font-extrabold text-[#D4AF37]"></div>
+          <p id="callSessionStatusHint" class="text-xs text-[#94A3B8]">Encrypted connection active</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-2.5">
+        <button type="button" id="callMuteControl" onclick="toggleCallMute()" class="h-12 rounded-2xl bg-[#161922] border border-[#262B38] text-xs font-bold text-[#F8FAFC]">
+          Mute
+        </button>
+        <button type="button" id="callSpeakerControl" onclick="toggleCallSpeaker()" class="h-12 rounded-2xl bg-[#161922] border border-[#262B38] text-xs font-bold text-[#D4AF37]">
+          Speaker
+        </button>
+        <button type="button" id="callCameraControl" onclick="toggleCallCamera()" class="h-12 rounded-2xl bg-[#161922] border border-[#262B38] text-xs font-bold text-[#E2E8F0]">
+          Camera
+        </button>
+        <button type="button" onclick="hangupCallSession()" class="h-12 rounded-2xl bg-rose-600 text-xs font-extrabold text-white">
+          End
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: AI ASSISTANT DRAWER ==================== -->
+  <div id="aiAssistantDrawer" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl bg-[#0E1015] border border-[#262B38] flex flex-col h-[82vh] animate-fade-up">
+      <div class="px-5 py-4 border-b border-[#262B38] flex items-center justify-between">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">Smart Companion</span>
+          <h3 class="text-base font-extrabold text-[#F8FAFC]">AI Assistant</h3>
+        </div>
+        <button type="button" onclick="closeAiDrawer()" class="w-11 h-11 rounded-2xl hover:bg-[#161922] flex items-center justify-center text-[#94A3B8]">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="px-4 py-3 border-b border-[#262B38] flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+        <button type="button" onclick="askAiQuick('Write a sleek Instagram caption')" class="px-3.5 py-2 rounded-xl bg-[#161922] border border-[#262B38] text-xs font-bold text-[#D4AF37] shrink-0">Caption Ideas</button>
+        <button type="button" onclick="askAiQuick('Suggest a clean profile bio')" class="px-3.5 py-2 rounded-xl bg-[#161922] border border-[#262B38] text-xs font-bold text-[#E2E8F0] shrink-0">Bio Generator</button>
+        <button type="button" onclick="askAiQuick('Give 3 smart reply suggestions')" class="px-3.5 py-2 rounded-xl bg-[#161922] border border-[#262B38] text-xs font-bold text-[#E2E8F0] shrink-0">Smart Replies</button>
+      </div>
+
+      <div id="aiMessagesContainer" class="flex-1 overflow-y-auto p-4 space-y-3.5"></div>
+
+      <form onsubmit="submitAiMessage(event)" class="p-3.5 border-t border-[#262B38] bg-[#050507] flex items-center gap-2">
+        <input id="aiQuestionInput" type="text" required placeholder="Ask AI anything..." class="flex-1 h-12 px-4 rounded-2xl bg-[#0E1015] border border-[#262B38] text-sm text-[#F8FAFC]" />
+        <button type="submit" class="h-12 px-5 rounded-2xl bg-[#D4AF37] text-[#050507] text-sm font-extrabold">Ask</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 7: COMMENTS DRAWER ==================== -->
+  <div id="commentsDrawerModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl bg-[#0E1015] border border-[#262B38] flex flex-col max-h-[82vh] animate-fade-up">
+      <div class="px-5 py-4 border-b border-[#262B38] flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-[#F8FAFC]">Comments</h3>
+        <button type="button" onclick="closeCommentsDrawer()" class="w-11 h-11 rounded-2xl hover:bg-[#161922] flex items-center justify-center text-[#94A3B8]">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="commentsDrawerList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <form onsubmit="postNewComment(event)" class="p-3.5 border-t border-[#262B38] bg-[#050507] flex items-center gap-2">
+        <input id="newCommentInput" type="text" required placeholder="Add a comment..." class="flex-1 h-12 px-4 rounded-2xl bg-[#0E1015] border border-[#262B38] text-sm text-[#F8FAFC]" />
+        <button type="submit" class="h-12 px-5 rounded-2xl bg-[#F8FAFC] text-[#050507] text-sm font-extrabold">Post</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 8: MEMBER PROFILE PREVIEW ==================== -->
+  <div id="memberPreviewModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-5">
+    <div class="w-full max-w-[420px] pv-card p-6 space-y-5 animate-fade-up">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div id="previewMemberAvatar" class="w-16 h-16 rounded-full bg-[#161922] border border-[#D4AF37] flex items-center justify-center text-lg font-extrabold text-[#D4AF37]"></div>
+          <div>
+            <h3 id="previewMemberName" class="text-lg font-extrabold text-[#F8FAFC]"></h3>
+            <p id="previewMemberHandle" class="text-xs text-[#94A3B8]"></p>
+            <div id="previewMemberBadges" class="flex flex-wrap gap-1.5 mt-1.5"></div>
+          </div>
+        </div>
+        <button type="button" onclick="closeMemberPreview()" class="w-10 h-10 rounded-xl hover:bg-[#161922] flex items-center justify-center text-[#94A3B8]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p id="previewMemberBio" class="text-sm text-[#E2E8F0] leading-relaxed"></p>
+      <div id="previewMemberActions" class="grid grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC & SHA-256 SECURITY ==================== -->
+  <script>
+    const STATE_KEY = 'pulsevault_spacious_v1';
+    const DEFAULT_OWNER_PIN = '842910';
+    const DEFAULT_OWNER_PASS = 'Pulse#Vault@2026!';
+
+    // Web Crypto API SHA-256 Helper (with pure-JS fallback if subtle crypto is unavailable)
+    async function sha256Hex(message) {
+      const text = String(message || '');
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const encoder = new TextEncoder();
+          const data = encoder.encode(text);
+          const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+          const hashArray = Array.from(new Uint8Array(hashBuffer));
+          return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {
+        console.warn('SubtleCrypto fallback used:', e);
+      }
+      // Fallback deterministic hash for non-HTTPS local preview
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(16, '0');
+    }
+
+    function buildDefaultState() {
+      return {
+        isEntered: false,
+        isDemo: false,
+        isOwner: false,
+        impersonatingUserId: null,
+        pinHash: '',
+        passHash: '',
+        brand: {
+          name: 'PulseVault',
+          tagline: 'Spacious Social · Stories · Chat · Calls · AI',
+          emblem: 'PV',
+          logoImage: ''
+        },
+        globalNotice: '',
+        globalNoticeDismissed: false,
+        activeTab: 'feed',
+        feedFilter: 'all',
+        profileSubTab: 'mine',
+        activeChatId: null,
+        activeCommentPostId: null,
+        activeStoryIndex: 0,
+        currentUser: {
+          id: 'u-demo',
+          name: 'Guest Explorer',
+          handle: '@guest.preview',
+          bio: 'Exploring PulseVault in 1-Click Demo Mode.',
+          avatar: '',
+          badges: ['b-verified']
+        },
+        badges: [
+          { id: 'b-founder', name: 'Founder', tone: 'gold' },
+          { id: 'b-verified', name: 'Verified', tone: 'platinum' },
+          { id: 'b-creator', name: 'Creator', tone: 'emerald' }
+        ],
+        members: [
+          { id: 'u-1', name: 'Zayd Malik', handle: '@zayd.m', bio: 'Minimalist creator & visual storyteller.', avatar: '', badges: ['b-founder'], banned: false, verified: true, following: true },
+          { id: 'u-2', name: 'Amina Noor', handle: '@amina.n', bio: 'Architecture, evening light & quiet luxury.', avatar: '', badges: ['b-verified'], banned: false, verified: true, following: true },
+          { id: 'u-3', name: 'Hamza Tariq', handle: '@hamza.t', bio: 'Product craft, photography & clean design.', avatar: '', badges: ['b-creator'], banned: false, verified: false, following: false },
+          { id: 'u-4', name: 'Sara Iqbal', handle: '@sara.iq', bio: 'Books, espresso & weekend snapshots.', avatar: '', badges: [], banned: false, verified: false, following: true }
+        ],
+        stories: [
+          {
+            id: 's-1',
+            authorId: 'u-2',
+            authorName: 'Amina Noor',
+            image: 'https://placehold.co/600x800/0E1015/D4AF37?text=Golden+Hour+Frame',
+            caption: 'Golden hour shadows across the skyline.',
+            time: '18m ago',
+            seen: false,
+            reactions: ['✨', '❤️']
+          },
+          {
+            id: 's-2',
+            authorId: 'u-3',
+            authorName: 'Hamza Tariq',
+            image: '',
+            caption: 'Vote on our clean interface poll in the feed!',
+            time: '1h ago',
+            seen: false,
+            reactions: ['🔥']
+          },
+          {
+            id: 's-3',
+            authorId: 'u-4',
+            authorName: 'Sara Iqbal',
+            image: '',
+            caption: 'Late evening reading & calm ambient notes.',
+            time: '3h ago',
+            seen: true,
+            reactions: ['👏']
+          }
+        ],
+        posts: [
+          {
+            id: 'p-1',
+            authorId: 'u-2',
+            authorName: 'Amina Noor',
+            authorHandle: '@amina.n',
+            time: '45m ago',
+            caption: 'Designed for breathing room. Large icons, crisp contrast, and zero clutter. What are you exploring first?',
+            image: 'https://placehold.co/900x540/0E1015/D4AF37?text=PulseVault+Editorial',
+            likes: 142,
+            liked: false,
+            reposts: 19,
+            reposted: false,
+            saved: true,
+            poll: {
+              userChoiceId: null,
+              choices: [
+                { id: 'c-1', text: 'Stories & Photo Feed', votes: 86 },
+                { id: 'c-2', text: 'Chat, Calls & AI', votes: 56 }
+              ]
+            },
+            comments: [
+              { id: 'cm-1', author: 'Hamza Tariq', text: 'Love how spacious and effortless every screen feels.', time: '20m ago' }
+            ]
+          },
+          {
+            id: 'p-2',
+            authorId: 'u-1',
+            authorName: 'Zayd Malik',
+            authorHandle: '@zayd.m',
+            time: '3h ago',
+            caption: 'Capture real moments with the built-in Camera tab or jump straight into Voice & Video calls inside Messages.',
+            image: '',
+            likes: 94,
+            liked: true,
+            reposts: 11,
+            reposted: false,
+            saved: false,
+            poll: null,
+            comments: []
+          }
+        ],
+        chats: [
+          {
+            id: 'chat-1',
+            name: 'Amina Noor',
+            online: true,
+            unread: 1,
+            messages: [
+              { id: 'msg-1', sender: 'Amina Noor', text: 'Hey! Welcome to PulseVault. Try the Voice or Video call buttons above!', image: '', voiceDuration: '', time: '10:24 AM', incoming: true, reaction: '✨' }
+            ]
+          },
+          {
+            id: 'chat-2',
+            name: 'Creators Lounge',
+            online: true,
+            unread: 2,
+            messages: [
+              { id: 'msg-2', sender: 'Hamza Tariq', text: 'Share your favorite camera shots here.', image: '', voiceDuration: '', time: '09:40 AM', incoming: true, reaction: '' },
+              { id: 'msg-3', sender: 'Sara Iqbal', text: '', image: '', voiceDuration: '0:14', time: '09:42 AM', incoming: true, reaction: '❤️' }
+            ]
+          }
+        ],
+        aiMessages: [
+          { role: 'ai', text: 'Hello! I am your AI Assistant. Ask me for post captions, profile bios, or smart chat replies.' }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let loginTempAvatar = '';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        if (!raw) return buildDefaultState();
+        const parsed = JSON.parse(raw);
+        const base = buildDefaultState();
+        return {
+          ...base,
+          ...parsed,
+          brand: { ...base.brand, ...(parsed.brand || {}) },
+          currentUser: { ...base.currentUser, ...(parsed.currentUser || {}) },
+          badges: Array.isArray(parsed.badges) ? parsed.badges : base.badges,
+          members: Array.isArray(parsed.members) ? parsed.members : base.members,
+          stories: Array.isArray(parsed.stories) ? parsed.stories : base.stories,
+          posts: Array.isArray(parsed.posts) ? parsed.posts : base.posts,
+          chats: Array.isArray(parsed.chats) ? parsed.chats : base.chats,
+          aiMessages: Array.isArray(parsed.aiMessages) ? parsed.aiMessages : base.aiMessages
+        };
+      } catch (err) {
+        return buildDefaultState();
+      }
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Storage save skipped:', err);
+      }
+    }
+
+    async function ensureDefaultHashes() {
+      if (!state.pinHash || !state.passHash) {
+        state.pinHash = await sha256Hex(DEFAULT_OWNER_PIN);
+        state.passHash = await sha256Hex(DEFAULT_OWNER_PASS);
+        persistState();
+      }
+    }
+
+    // ==================== UTILITIES ====================
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'PV').trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    let toastTimeout = null;
+    function notifyToast(msg) {
+      const box = document.getElementById('toastNotification');
+      const txt = document.getElementById('toastMessage');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => box.classList.add('hidden'), 2400);
+    }
+
+    function getBadgeToneClasses(tone) {
+      if (tone === 'platinum') return 'bg-[#E2E8F0]/15 text-[#E2E8F0] border-[#E2E8F0]/40';
+      if (tone === 'emerald') return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
+      return 'bg-[#D4AF37]/15 text-[#D4AF37] border-[#D4AF37]/40';
+    }
+
+    function renderBadgesForMember(memberId) {
+      const member = state.members.find(m => m.id === memberId) || (state.currentUser.id === memberId ? state.currentUser : null);
+      if (!member || !Array.isArray(member.badges)) return '';
+      return member.badges.map(bId => {
+        const badge = state.badges.find(b => b.id === bId);
+        if (!badge) return '';
+        return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${getBadgeToneClasses(badge.tone)}">${escapeHtml(badge.name)}</span>`;
+      }).join('');
+    }
+
+    // ==================== BRAND RENDERING ====================
+    function getEmblemSvg(type) {
+      if (type === 'crown') {
+        return `<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>`;
+      }
+      if (type === 'diamond') {
+        return `<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 2l9 7-9 13L3 9l9-7z"/></svg>`;
+      }
+      if (type === 'shield') {
+        return `<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 3l8 4v5c0 5-3.5 9-8 10-4.5-1-8-5-8-10V7l8-4z"/></svg>`;
+      }
+      return 'PV';
+    }
+
+    function syncBrandingUI() {
+      const brandName = state.brand.name || 'PulseVault';
+      const tagline = state.brand.tagline || 'Spacious Social · Stories · Chat · Calls · AI';
+      document.title = `${brandName} — Social Network`;
+
+      document.getElementById('gateAppTitle').textContent = brandName;
+      document.getElementById('gateAppTagline').textContent = tagline;
+      document.getElementById('topAppTitle').textContent = brandName;
+
+      ['gateLogoContainer', 'topLogoContainer'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (state.brand.logoImage) {
+          el.innerHTML = `<img src="${escapeHtml(state.brand.logoImage)}" alt="${escapeHtml(brandName)}" class="w-full h-full object-cover" />`;
+        } else {
+          el.innerHTML = getEmblemSvg(state.brand.emblem || 'PV');
+        }
+      });
+    }
+
+    // ==================== ENTRY GATE & AUTH ====================
+    function syncEntryAndHeader() {
+      const gate = document.getElementById('entryGate');
+      const shell = document.getElementById('appShell');
+
+      if (!state.isEntered) {
+        gate.classList.remove('hidden');
+        shell.classList.add('hidden');
+        return;
+      }
+
+      gate.classList.add('hidden');
+      shell.classList.remove('hidden');
+
+      document.getElementById('topAppSubtitle').textContent = `${state.currentUser.name} · ${state.currentUser.handle}`;
+      document.getElementById('demoPillBadge').classList.toggle('hidden', !state.isDemo);
+      document.getElementById('topOwnerShieldBtn').classList.toggle('hidden', !state.isOwner);
+
+      const impBar = document.getElementById('impersonationBanner');
+      if (state.isOwner && state.impersonatingUserId) {
+        impBar.classList.remove('hidden');
+        document.getElementById('impersonationUserLabel').textContent = state.currentUser.name;
+      } else {
+        impBar.classList.add('hidden');
+      }
+
+      const noticeBar = document.getElementById('globalNoticeBanner');
+      if (state.globalNotice && !state.globalNoticeDismissed) {
+        noticeBar.classList.remove('hidden');
+        document.getElementById('globalNoticeText').textContent = state.globalNotice;
+      } else {
+        noticeBar.classList.add('hidden');
+      }
+    }
+
+    function dismissGlobalNotice() {
+      state.globalNoticeDismissed = true;
+      persistState();
+      syncEntryAndHeader();
+    }
+
+    function enterDemoMode() {
+      state.isEntered = true;
+      state.isDemo = true;
+      state.isOwner = false;
+      state.impersonatingUserId = null;
+      state.currentUser = {
+        id: 'u-demo',
+        name: 'Guest Explorer',
+        handle: '@guest.preview',
+        bio: `Previewing ${state.brand.name} in 1-Click Demo Mode.`,
+        avatar: '',
+        badges: ['b-verified']
+      };
+      persistState();
+      renderAllViews();
+      navigateTo('feed');
+      notifyToast('Entered 1-Click Demo Mode');
+    }
+
+    function handleLoginAvatarUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        loginTempAvatar = String(reader.result || '');
+        document.getElementById('loginAvatarStatus').textContent = 'Photo Ready ✓';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleUserSignIn(e) {
+      e.preventDefault();
+      const name = document.getElementById('loginNameInput').value.trim();
+      const rawHandle = document.getElementById('loginHandleInput').value.trim();
+      if (!name) return;
+
+      const handle = rawHandle
+        ? (rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`)
+        : `@${name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'member'}`;
+
+      const existing = state.members.find(m => m.name.toLowerCase() === name.toLowerCase());
+      if (existing && existing.banned) {
+        notifyToast(`Account "${existing.name}" is suspended.`);
+        return;
+      }
+
+      if (existing) {
+        if (loginTempAvatar) existing.avatar = loginTempAvatar;
+        state.currentUser = { ...existing };
+      } else {
+        const created = {
+          id: 'u-' + Date.now(),
+          name,
+          handle,
+          bio: `Member on ${state.brand.name}.`,
+          avatar: loginTempAvatar,
+          badges: [],
+          banned: false,
+          verified: false,
+          following: true
+        };
+        state.members.unshift(created);
+        state.currentUser = { ...created };
+      }
+
+      loginTempAvatar = '';
+      state.isEntered = true;
+      state.isDemo = false;
+      state.isOwner = false;
+      state.impersonatingUserId = null;
+      persistState();
+      renderAllViews();
+      navigateTo('feed');
+      notifyToast(`Welcome, ${state.currentUser.name}`);
+    }
+
+    function exitToEntryGate() {
+      state.isEntered = false;
+      state.isOwner = false;
+      state.impersonatingUserId = null;
+      persistState();
+      syncEntryAndHeader();
+    }
+
+    function openOwnerGateModal() {
+      document.getElementById('ownerGateErrorBox').classList.add('hidden');
+      document.getElementById('ownerGatePinInput').value = '';
+      document.getElementById('ownerGatePassInput').value = '';
+      document.getElementById('ownerGateModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('ownerGatePinInput').focus(), 40);
+    }
+
+    function closeOwnerGateModal() {
+      document.getElementById('ownerGateModal').classList.add('hidden');
+    }
+
+    async function verifyOwnerCredentials(e) {
+      e.preventDefault();
+      await ensureDefaultHashes();
+      const pin = document.getElementById('ownerGatePinInput').value.trim();
+      const pass = document.getElementById('ownerGatePassInput').value.trim();
+
+      const enteredPinHash = await sha256Hex(pin);
+      const enteredPassHash = await sha256Hex(pass);
+
+      if (enteredPinHash === state.pinHash && enteredPassHash === state.passHash) {
+        const ownerMember = state.members[0] || state.currentUser;
+        state.isEntered = true;
+        state.isDemo = false;
+        state.isOwner = true;
+        state.impersonatingUserId = null;
+        state.currentUser = { ...ownerMember };
+        persistState();
+        closeOwnerGateModal();
+        renderAllViews();
+        navigateTo('feed');
+        openOwnerConsoleModal();
+        notifyToast('Owner Verified (SHA-256)');
+      } else {
+        document.getElementById('ownerGateErrorBox').classList.remove('hidden');
+      }
+    }
+
+    // ==================== NAVIGATION ====================
+    function navigateTo(tab) {
+      state.activeTab = tab;
+      persistState();
+
+      document.querySelectorAll('.app-view').forEach(el => el.classList.add('hidden'));
+      const activeSection = document.getElementById(`view-${tab}`);
+      if (activeSection) activeSection.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        if (btn.id === 'tabBtn-create') return;
+        btn.classList.remove('text-[#F8FAFC]');
+        btn.classList.add('text-[#94A3B8]');
+      });
+      const currentBtn = document.getElementById(`tabBtn-${tab}`);
+      if (currentBtn && tab !== 'create') {
+        currentBtn.classList.remove('text-[#94A3B8]');
+        currentBtn.classList.add('text-[#F8FAFC]');
+      }
+
+      if (tab === 'feed') { renderStoriesRail(); renderFeedStream(); }
+      else if (tab === 'search') renderExploreView();
+      else if (tab === 'chat') renderChatView();
+      else if (tab === 'profile') renderProfileView();
+    }
+
+    function openCreateWithMode(mode) {
+      navigateTo('create');
+      setCreateMode(mode);
+    }
+
+    // ==================== STORIES ====================
+    function renderStoriesRail() {
+      const rail = document.getElementById('storiesRail');
+      if (!rail) return;
+
+      const addStoryCard = `
+        <button type="button" onclick="openCreateWithMode('story')" class="flex flex-col items-center gap-2 w-[74px] shrink-0">
+          <div class="w-[68px] h-[68px] rounded-full bg-[#161922] border-2 border-dashed border-[#D4AF37] flex items-center justify-center text-[#D4AF37]">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 4v16m8-8H4" />
+            </svg>
+          </div>
+          <span class="text-xs font-semibold text-[#F8FAFC] truncate w-full text-center">Your Story</span>
+        </button>
+      `;
+
+      const storyCards = state.stories.map((story, idx) => `
+        <button type="button" onclick="openStoryViewer(${idx})" class="flex flex-col items-center gap-2 w-[74px] shrink-0">
+          <div class="w-[68px] h-[68px] rounded-full ${story.seen ? 'pv-story-seen' : 'pv-story-ring'} flex items-center justify-center">
+            <div class="w-full h-full rounded-full bg-[#0E1015] flex items-center justify-center text-sm font-extrabold text-[#F8FAFC] overflow-hidden">
+              ${story.image ? `<img src="${escapeHtml(story.image)}" alt="" class="w-full h-full object-cover" />` : getInitials(story.authorName)}
+            </div>
+          </div>
+          <span class="text-xs ${story.seen ? 'text-[#94A3B8]' : 'text-[#F8FAFC] font-bold'} truncate w-full text-center">
+            ${escapeHtml(story.authorName.split(' ')[0])}
+          </span>
+        </button>
+      `).join('');
+
+      rail.innerHTML = addStoryCard + storyCards;
+    }
+
+    function openStoryViewer(idx) {
+      if (!state.stories.length) return;
+      state.activeStoryIndex = Math.max(0, Math.min(idx, state.stories.length - 1));
+      document.getElementById('storyViewerModal').classList.remove('hidden');
+      renderActiveStory();
+    }
+
+    function renderActiveStory() {
+      const story = state.stories[state.activeStoryIndex];
+      if (!story) { closeStoryViewerModal(); return; }
+      story.seen = true;
+      persistState();
+      renderStoriesRail();
+
+      document.getElementById('storyProgressSegments').innerHTML = state.stories.map((_, i) =>
+        `<div class="h-1 flex-1 rounded-full ${i <= state.activeStoryIndex ? 'bg-[#D4AF37]' : 'bg-[#262B38]'}"></div>`
+      ).join('');
+
+      document.getElementById('storyViewerAvatar').textContent = getInitials(story.authorName);
+      document.getElementById('storyViewerName').textContent = story.authorName;
+      document.getElementById('storyViewerTime').textContent = story.time;
+
+      const mediaWrap = document.getElementById('storyMediaWrapper');
+      const mediaImg = document.getElementById('storyMediaImage');
+      if (story.image) {
+        mediaImg.src = story.image;
+        mediaWrap.classList.remove('hidden');
+      } else {
+        mediaImg.src = '';
+        mediaWrap.classList.add('hidden');
+      }
+
+      document.getElementById('storyCaptionDisplay').textContent = story.caption || '';
+      const rx = (story.reactions || []).join(' ');
+      document.getElementById('storyReactionsSummary').textContent = rx ? `Reactions: ${rx}` : 'Tap a reaction below';
+    }
+
+    function advanceStory(step) {
+      const next = state.activeStoryIndex + step;
+      if (next < 0) return;
+      if (next >= state.stories.length) {
+        closeStoryViewerModal();
+        return;
+      }
+      state.activeStoryIndex = next;
+      renderActiveStory();
+    }
+
+    function closeStoryViewerModal() {
+      document.getElementById('storyViewerModal').classList.add('hidden');
+    }
+
+    function addStoryEmojiReaction(emoji) {
+      const story = state.stories[state.activeStoryIndex];
+      if (!story) return;
+      story.reactions = story.reactions || [];
+      story.reactions.push(emoji);
+      persistState();
+      renderActiveStory();
+      notifyToast(`Reacted ${emoji}`);
+    }
+
+    function sendStoryDirectReply(e) {
+      e.preventDefault();
+      const input = document.getElementById('storyDirectReplyInput');
+      const text = input.value.trim();
+      const story = state.stories[state.activeStoryIndex];
+      if (!text || !story) return;
+
+      let room = state.chats.find(c => c.name.toLowerCase() === story.authorName.toLowerCase());
+      if (!room) {
+        room = { id: 'chat-' + Date.now(), name: story.authorName, online: true, unread: 0, messages: [] };
+        state.chats.unshift(room);
+      }
+
+      room.messages.push({
+        id: 'msg-' + Date.now(),
+        sender: state.currentUser.name,
+        text: `Story reply: "${text}"`,
+        image: '',
+        voiceDuration: '',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        incoming: false,
+        reaction: ''
+      });
+
+      input.value = '';
+      persistState();
+      closeStoryViewerModal();
+      navigateTo('chat');
+      openConversation(room.id);
+      notifyToast('Reply sent to Messages');
+    }
+
+    // ==================== FEED STREAM & POLLS ====================
+    function changeFeedFilter(filter) {
+      state.feedFilter = filter;
+      persistState();
+      document.querySelectorAll('.feed-pill').forEach(btn => {
+        if (btn.dataset.feedFilter === filter) {
+          btn.className = 'feed-pill h-10 px-5 rounded-full text-sm font-extrabold bg-[#F8FAFC] text-[#050507] shrink-0 transition';
+        } else {
+          btn.className = 'feed-pill h-10 px-5 rounded-full text-sm font-semibold bg-[#0E1015] text-[#94A3B8] border border-[#262B38] shrink-0 transition';
+        }
+      });
+      renderFeedStream();
+    }
+
+    function renderFeedStream() {
+      const container = document.getElementById('feedPostsList');
+      if (!container) return;
+
+      let list = [...state.posts];
+      if (state.feedFilter === 'following') {
+        const followIds = new Set(state.members.filter(m => m.following).map(m => m.id));
+        followIds.add(state.currentUser.id);
+        list = list.filter(p => followIds.has(p.authorId));
+      } else if (state.feedFilter === 'photos') {
+        list = list.filter(p => Boolean(p.image));
+      } else if (state.feedFilter === 'polls') {
+        list = list.filter(p => Boolean(p.poll));
+      }
+
+      if (!list.length) {
+        container.innerHTML = `<div class="pv-card p-8 text-center text-sm text-[#94A3B8]">No posts here yet. Tap the + button below to share a post.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(p => createPostCardMarkup(p)).join('');
+    }
+
+    function createPostCardMarkup(post) {
+      const badgesHtml = renderBadgesForMember(post.authorId);
+      const canRemove = state.isOwner || post.authorId === state.currentUser.id;
+
+      const mediaBlock = post.image ? `
+        <div class="rounded-2xl overflow-hidden border border-[#262B38] bg-[#050507]">
+          <img src="${escapeHtml(post.image)}" alt="Post image" class="w-full max-h-[420px] object-cover block" />
+        </div>
+      ` : '';
+
+      let pollBlock = '';
+      if (post.poll && Array.isArray(post.poll.choices)) {
+        const totalVotes = post.poll.choices.reduce((sum, c) => sum + (c.votes || 0), 0) || 1;
+        pollBlock = `
+          <div class="pv-elevated p-4 space-y-2.5">
+            ${post.poll.choices.map(choice => {
+              const pct = Math.round(((choice.votes || 0) / totalVotes) * 100);
+              const picked = post.poll.userChoiceId === choice.id;
+              return `
+                <button type="button" onclick="castPollVote('${post.id}', '${choice.id}')" class="w-full p-3.5 rounded-2xl border ${picked ? 'border-[#D4AF37] bg-[#D4AF37]/15' : 'border-[#262B38] bg-[#050507] hover:border-[#94A3B8]/40'} flex items-center justify-between text-sm transition">
+                  <span class="font-bold text-[#F8FAFC]">${escapeHtml(choice.text)}</span>
+                  <span class="font-mono text-xs ${picked ? 'text-[#D4AF37] font-extrabold' : 'text-[#94A3B8]'}">${pct}%</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <article class="pv-card p-5 sm:p-6 space-y-4 animate-fade-up">
+          <!-- Author Row -->
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-12 h-12 rounded-full bg-[#161922] border border-[#262B38] flex items-center justify-center text-sm font-extrabold text-[#D4AF37] shrink-0">
+                ${getInitials(post.authorName)}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-base font-extrabold text-[#F8FAFC] truncate">${escapeHtml(post.authorName)}</span>
+                  ${badgesHtml}
+                </div>
+                <div class="text-xs text-[#94A3B8]">${escapeHtml(post.authorHandle)} · ${escapeHtml(post.time)}</div>
+              </div>
+            </div>
+            ${canRemove ? `<button type="button" onclick="removePost('${post.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-500/10">Delete</button>` : ''}
+          </div>
+
+          <!-- Caption & Media -->
+          <p class="text-base text-[#F8FAFC] leading-relaxed whitespace-pre-line">${escapeHtml(post.caption)}</p>
+          ${pollBlock}
+          ${mediaBlock}
+
+          <!-- Large Spacious Action Bar -->
+          <div class="pt-3 border-t border-[#262B38] flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleLikePost('${post.id}')" class="h-12 px-3 rounded-2xl flex items-center gap-2 text-sm font-bold ${post.liked ? 'text-rose-400 animate-heart' : 'text-[#94A3B8] hover:text-[#F8FAFC]'} transition">
+                <svg class="w-6 h-6 ${post.liked ? 'fill-rose-400' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                </svg>
+                <span>${post.likes}</span>
+              </button>
+
+              <button type="button" onclick="openCommentsDrawer('${post.id}')" class="h-12 px-3 rounded-2xl flex items-center gap-2 text-sm font-bold text-[#94A3B8] hover:text-[#F8FAFC] transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+                <span>${(post.comments || []).length}</span>
+              </button>
+
+              <button type="button" onclick="toggleRepost('${post.id}')" class="h-12 px-3 rounded-2xl flex items-center gap-2 text-sm font-bold ${post.reposted ? 'text-emerald-400' : 'text-[#94A3B8] hover:text-[#F8FAFC]'} transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>${post.reposts}</span>
+              </button>
+            </div>
+
+            <button type="button" onclick="toggleSavePost('${post.id}')" aria-label="Save post" class="w-12 h-12 rounded-2xl flex items-center justify-center ${post.saved ? 'text-[#D4AF37]' : 'text-[#94A3B8] hover:text-[#F8FAFC]'} transition">
+              <svg class="w-6 h-6 ${post.saved ? 'fill-[#D4AF37]' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function castPollVote(postId, choiceId) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post || !post.poll || post.poll.userChoiceId === choiceId) return;
+      if (post.poll.userChoiceId) {
+        const prev = post.poll.choices.find(c => c.id === post.poll.userChoiceId);
+        if (prev && prev.votes > 0) prev.votes -= 1;
+      }
+      const next = post.poll.choices.find(c => c.id === choiceId);
+      if (next) next.votes += 1;
+      post.poll.userChoiceId = choiceId;
+      persistState();
+      renderFeedStream();
+      notifyToast('Poll vote recorded');
+    }
+
+    function toggleLikePost(postId) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      persistState();
+      renderFeedStream();
+    }
+
+    function toggleRepost(postId) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.reposted = !post.reposted;
+      post.reposts += post.reposted ? 1 : -1;
+      persistState();
+      renderFeedStream();
+      notifyToast(post.reposted ? 'Reposted' : 'Repost removed');
+    }
+
+    function toggleSavePost(postId) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.saved = !post.saved;
+      persistState();
+      renderFeedStream();
+      if (state.activeTab === 'profile') renderProfileView();
+      notifyToast(post.saved ? 'Saved to Profile' : 'Removed from Saved');
+    }
+
+    function removePost(postId) {
+      state.posts = state.posts.filter(p => p.id !== postId);
+      persistState();
+      renderFeedStream();
+      if (state.activeTab === 'profile') renderProfileView();
+      notifyToast('Post deleted');
+    }
+
+    // Comments Drawer
+    function openCommentsDrawer(postId) {
+      state.activeCommentPostId = postId;
+      renderCommentsList();
+      document.getElementById('commentsDrawerModal').classList.remove('hidden');
+    }
+
+    function closeCommentsDrawer() {
+      state.activeCommentPostId = null;
+      document.getElementById('commentsDrawerModal').classList.add('hidden');
+    }
+
+    function renderCommentsList() {
+      const container = document.getElementById('commentsDrawerList');
+      const post = state.posts.find(p => p.id === state.activeCommentPostId);
+      if (!container || !post) return;
+
+      if (!post.comments || !post.comments.length) {
+        container.innerHTML = `<p class="text-sm text-[#94A3B8] text-center py-8">No comments yet. Add the first one below.</p>`;
+        return;
+      }
+
+      container.innerHTML = post.comments.map(c => `
+        <div class="pv-elevated p-4 space-y-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-[#F8FAFC]">${escapeHtml(c.author)}</span>
+            <span class="text-[#94A3B8]">${escapeHtml(c.time)}</span>
+          </div>
+          <p class="text-sm text-[#E2E8F0]">${escapeHtml(c.text)}</p>
+        </div>
+      `).join('');
+    }
+
+    function postNewComment(e) {
+      e.preventDefault();
+      const input = document.getElementById('newCommentInput');
+      const text = input.value.trim();
+      const post = state.posts.find(p => p.id === state.activeCommentPostId);
+      if (!text || !post) return;
+
+      post.comments = post.comments || [];
+      post.comments.push({
+        id: 'cm-' + Date.now(),
+        author: state.currentUser.name,
+        text,
+        time: 'Just now'
+      });
+      input.value = '';
+      persistState();
+      renderCommentsList();
+      renderFeedStream();
+    }
+
+    // ==================== CREATE / CAMERA TAB ====================
+    let activeCreateMode = 'post';
+    let createMediaData = '';
+
+    function setCreateMode(mode) {
+      activeCreateMode = mode;
+      const postBtn = document.getElementById('createTabPost');
+      const storyBtn = document.getElementById('createTabStory');
+      const pollBox = document.getElementById('createPollWrapper');
+      const submitBtn = document.getElementById('createSubmitButton');
+
+      if (mode === 'story') {
+        storyBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-[#D4AF37] text-[#050507] transition';
+        postBtn.className = 'px-4 py-2 rounded-xl text-xs font-semibold text-[#94A3B8] transition';
+        pollBox.classList.add('hidden');
+        submitBtn.textContent = 'Publish Story';
+      } else {
+        postBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-[#F8FAFC] text-[#050507] transition';
+        storyBtn.className = 'px-4 py-2 rounded-xl text-xs font-semibold text-[#94A3B8] transition';
+        pollBox.classList.remove('hidden');
+        submitBtn.textContent = 'Publish Feed Post';
+      }
+    }
+
+    function updateCreatePreview() {
+      const box = document.getElementById('createPreviewBox');
+      const img = document.getElementById('createPreviewImage');
+      if (createMediaData) {
+        img.src = createMediaData;
+        box.classList.remove('hidden');
+      } else {
+        img.src = '';
+        box.classList.add('hidden');
+      }
+    }
+
+    function clearCreatePreview() {
+      createMediaData = '';
+      const f = document.getElementById('createGalleryInput');
+      if (f) f.value = '';
+      updateCreatePreview();
+    }
+
+    function handleCreatePhotoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        createMediaData = String(reader.result || '');
+        updateCreatePreview();
+        notifyToast('Photo attached');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function generateSampleStudioPhoto() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 560;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 900, 560);
+      grad.addColorStop(0, '#0E1015');
+      grad.addColorStop(1, '#1E2433');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 900, 560);
+
+      ctx.strokeStyle = '#D4AF37';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(32, 32, 836, 496);
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = 'bold 36px Inter, sans-serif';
+      ctx.fillText(`${state.brand.name} Studio Shot`, 70, 260);
+
+      ctx.fillStyle = '#D4AF37';
+      ctx.font = '20px Inter, sans-serif';
+      ctx.fillText(`Captured by ${state.currentUser.name} · ${new Date().toLocaleTimeString()}`, 70, 305);
+
+      createMediaData = canvas.toDataURL('image/jpeg', 0.88);
+      updateCreatePreview();
+      notifyToast('Sample photo generated');
+    }
+
+    function submitNewCreation(e) {
+      e.preventDefault();
+      const caption = document.getElementById('createCaptionInput').value.trim();
+      if (!caption && !createMediaData) {
+        notifyToast('Add a caption or photo first');
+        return;
+      }
+
+      if (activeCreateMode === 'story') {
+        state.stories.unshift({
+          id: 's-' + Date.now(),
+          authorId: state.currentUser.id,
+          authorName: state.currentUser.name,
+          image: createMediaData,
+          caption: caption || 'Shared a story frame',
+          time: 'Just now',
+          seen: false,
+          reactions: []
+        });
+        document.getElementById('createCaptionInput').value = '';
+        clearCreatePreview();
+        persistState();
+        navigateTo('feed');
+        notifyToast('Story published');
+        return;
+      }
+
+      const cA = document.getElementById('createPollChoiceA').value.trim();
+      const cB = document.getElementById('createPollChoiceB').value.trim();
+      const pollObj = (cA && cB) ? {
+        userChoiceId: null,
+        choices: [
+          { id: 'c-1', text: cA, votes: 1 },
+          { id: 'c-2', text: cB, votes: 1 }
+        ]
+      } : null;
+
+      state.posts.unshift({
+        id: 'p-' + Date.now(),
+        authorId: state.currentUser.id,
+        authorName: state.currentUser.name,
+        authorHandle: state.currentUser.handle,
+        time: 'Just now',
+        caption: caption || 'Shared a photo',
+        image: createMediaData,
+        likes: 1,
+        liked: true,
+        reposts: 0,
+        reposted: false,
+        saved: false,
+        poll: pollObj,
+        comments: []
+      });
+
+      document.getElementById('createCaptionInput').value = '';
+      document.getElementById('createPollChoiceA').value = '';
+      document.getElementById('createPollChoiceB').value = '';
+      clearCreatePreview();
+      persistState();
+      navigateTo('feed');
+      notifyToast('Post published');
+    }
+
+    // Live Camera Capture
+    let activeMediaStream = null;
+    let cameraFacingMode = 'environment';
+
+    async function openLiveCameraModal() {
+      document.getElementById('liveCameraModal').classList.remove('hidden');
+      await startCameraStream();
+    }
+
+    async function startCameraStream() {
+      stopCameraStream();
+      const videoEl = document.getElementById('cameraVideoStream');
+      const fallbackEl = document.getElementById('cameraBlockedFallback');
+      const snapBtn = document.getElementById('cameraCaptureActionBtn');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        videoEl.classList.add('hidden');
+        fallbackEl.classList.remove('hidden');
+        snapBtn.textContent = 'Snap Studio Frame';
+        return;
+      }
+
+      try {
+        activeMediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: cameraFacingMode },
+          audio: false
+        });
+        videoEl.srcObject = activeMediaStream;
+        videoEl.classList.remove('hidden');
+        fallbackEl.classList.add('hidden');
+        snapBtn.textContent = 'Capture Snapshot';
+      } catch (err) {
+        videoEl.classList.add('hidden');
+        fallbackEl.classList.remove('hidden');
+        snapBtn.textContent = 'Snap Studio Frame';
+      }
+    }
+
+    function stopCameraStream() {
+      if (activeMediaStream) {
+        activeMediaStream.getTracks().forEach(t => t.stop());
+        activeMediaStream = null;
+      }
+      const videoEl = document.getElementById('cameraVideoStream');
+      if (videoEl) videoEl.srcObject = null;
+    }
+
+    async function switchCameraFacing() {
+      cameraFacingMode = cameraFacingMode === 'environment' ? 'user' : 'environment';
+      await startCameraStream();
+    }
+
+    function takeCameraSnapshot() {
+      const videoEl = document.getElementById('cameraVideoStream');
+      const canvas = document.getElementById('cameraHiddenCanvas');
+
+      if (activeMediaStream && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+        canvas.width = videoEl.videoWidth;
+        canvas.height = videoEl.videoHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+        createMediaData = canvas.toDataURL('image/jpeg', 0.88);
+        updateCreatePreview();
+        closeLiveCameraModal();
+        notifyToast('Snapshot captured');
+      } else {
+        closeLiveCameraModal();
+        generateSampleStudioPhoto();
+      }
+    }
+
+    function closeLiveCameraModal() {
+      stopCameraStream();
+      document.getElementById('liveCameraModal').classList.add('hidden');
+    }
+
+    // ==================== SEARCH & EXPLORE ====================
+    function renderExploreView() {
+      const query = (document.getElementById('exploreSearchInput').value || '').trim().toLowerCase();
+      const membersEl = document.getElementById('exploreMembersList');
+      const postsEl = document.getElementById('explorePostsList');
+
+      const matchedMembers = state.members.filter(m => !m.banned && (
+        !query || m.name.toLowerCase().includes(query) || m.handle.toLowerCase().includes(query)
+      ));
+
+      membersEl.innerHTML = matchedMembers.map(m => `
+        <div class="pv-card p-4 flex items-center justify-between gap-3">
+          <button type="button" onclick="openMemberPreview('${m.id}')" class="flex items-center gap-3.5 min-w-0 text-left">
+            <div class="w-12 h-12 rounded-full bg-[#161922] border border-[#262B38] flex items-center justify-center text-sm font-extrabold text-[#D4AF37] shrink-0">
+              ${getInitials(m.name)}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-base font-extrabold text-[#F8FAFC] truncate">${escapeHtml(m.name)}</span>
+                ${renderBadgesForMember(m.id)}
+              </div>
+              <div class="text-xs text-[#94A3B8] truncate">${escapeHtml(m.handle)}</div>
+            </div>
+          </button>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="toggleMemberFollow('${m.id}')" class="h-10 px-4 rounded-xl text-xs font-extrabold ${m.following ? 'bg-[#161922] text-[#F8FAFC] border border-[#262B38]' : 'bg-[#F8FAFC] text-[#050507]'}">
+              ${m.following ? 'Following' : 'Follow'}
+            </button>
+            <button type="button" onclick="messageMemberDirect('${m.id}')" class="h-10 px-3.5 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-xs font-extrabold text-[#D4AF37]">
+              Chat
+            </button>
+          </div>
+        </div>
+      `).join('') || `<p class="text-sm text-[#94A3B8] px-1">No matching members.</p>`;
+
+      const matchedPosts = state.posts.filter(p => !query || p.caption.toLowerCase().includes(query) || p.authorName.toLowerCase().includes(query));
+      postsEl.innerHTML = matchedPosts.map(p => createPostCardMarkup(p)).join('') || `<p class="text-sm text-[#94A3B8] px-1">No matching posts.</p>`;
+    }
+
+    function openMemberPreview(memberId) {
+      const m = state.members.find(x => x.id === memberId);
+      if (!m) return;
+      document.getElementById('previewMemberAvatar').textContent = getInitials(m.name);
+      document.getElementById('previewMemberName').textContent = m.name;
+      document.getElementById('previewMemberHandle').textContent = m.handle;
+      document.getElementById('previewMemberBadges').innerHTML = renderBadgesForMember(m.id);
+      document.getElementById('previewMemberBio').textContent = m.bio || 'No bio yet.';
+      document.getElementById('previewMemberActions').innerHTML = `
+        <button type="button" onclick="toggleMemberFollow('${m.id}'); openMemberPreview('${m.id}')" class="h-12 rounded-2xl font-extrabold text-sm ${m.following ? 'bg-[#161922] text-[#F8FAFC] border border-[#262B38]' : 'bg-[#F8FAFC] text-[#050507]'}">
+          ${m.following ? 'Following' : 'Follow'}
+        </button>
+        <button type="button" onclick="closeMemberPreview(); messageMemberDirect('${m.id}')" class="h-12 rounded-2xl bg-[#D4AF37] text-[#050507] font-extrabold text-sm">
+          Message
+        </button>
+      `;
+      document.getElementById('memberPreviewModal').classList.remove('hidden');
+    }
+
+    function closeMemberPreview() {
+      document.getElementById('memberPreviewModal').classList.add('hidden');
+    }
+
+    function toggleMemberFollow(memberId) {
+      const m = state.members.find(x => x.id === memberId);
+      if (!m) return;
+      m.following = !m.following;
+      persistState();
+      renderExploreView();
+      notifyToast(m.following ? `Following ${m.name}` : `Unfollowed ${m.name}`);
+    }
+
+    function messageMemberDirect(memberId) {
+      const m = state.members.find(x => x.id === memberId);
+      if (!m) return;
+      let room = state.chats.find(c => c.name.toLowerCase() === m.name.toLowerCase());
+      if (!room) {
+        room = { id: 'chat-' + Date.now(), name: m.name, online: true, unread: 0, messages: [] };
+        state.chats.unshift(room);
+        persistState();
+      }
+      navigateTo('chat');
+      openConversation(room.id);
+    }
+
+    // ==================== CHAT & VOICE/VIDEO CALLS ====================
+    function renderChatView() {
+      const hasUnread = state.chats.some(c => (c.unread || 0) > 0);
+      const dot = document.getElementById('navUnreadDot');
+      if (dot) dot.classList.toggle('hidden', !hasUnread);
+
+      const listView = document.getElementById('chatConversationsListView');
+      const threadView = document.getElementById('chatActiveThreadView');
+
+      if (state.activeChatId) {
+        listView.classList.add('hidden');
+        threadView.classList.remove('hidden');
+        renderConversationMessages(state.activeChatId);
+        return;
+      }
+
+      threadView.classList.add('hidden');
+      listView.classList.remove('hidden');
+
+      const container = document.getElementById('chatThreadsContainer');
+      container.innerHTML = state.chats.map(c => {
+        const last = c.messages[c.messages.length - 1];
+        const snippet = last
+          ? (last.image ? '📷 Photo' : (last.voiceDuration ? `🎤 Voice note (${last.voiceDuration})` : last.text))
+          : 'Tap to start messaging';
+        return `
+          <button type="button" onclick="openConversation('${c.id}')" class="w-full pv-card p-4 flex items-center gap-3.5 text-left hover:bg-[#161922] transition">
+            <div class="relative shrink-0">
+              <div class="w-13 h-13 w-[52px] h-[52px] rounded-full bg-[#161922] border border-[#262B38] flex items-center justify-center text-sm font-extrabold text-[#D4AF37]">
+                ${getInitials(c.name)}
+              </div>
+              ${c.online ? `<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-[#0E1015]"></span>` : ''}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-base font-extrabold text-[#F8FAFC] truncate">${escapeHtml(c.name)}</span>
+                ${c.unread > 0
+                  ? `<span class="px-2.5 py-0.5 rounded-full bg-[#D4AF37] text-[#050507] text-xs font-extrabold">${c.unread}</span>`
+                  : `<span class="text-xs text-[#94A3B8]">${last ? escapeHtml(last.time) : ''}</span>`}
+              </div>
+              <p class="text-sm text-[#94A3B8] truncate mt-0.5">${escapeHtml(snippet)}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function startNewChatRoom() {
+      const room = {
+        id: 'chat-' + Date.now(),
+        name: `Private Lounge #${state.chats.length + 1}`,
+        online: true,
+        unread: 0,
+        messages: [
+          { id: 'msg-' + Date.now(), sender: 'System', text: 'New conversation started.', image: '', voiceDuration: '', time: 'Now', incoming: true, reaction: '' }
+        ]
+      };
+      state.chats.unshift(room);
+      persistState();
+      openConversation(room.id);
+    }
+
+    function openConversation(chatId) {
+      state.activeChatId = chatId;
+      const room = state.chats.find(c => c.id === chatId);
+      if (room) room.unread = 0;
+      persistState();
+      renderChatView();
+      setTimeout(() => {
+        const box = document.getElementById('activeChatMessages');
+        if (box) box.scrollTop = box.scrollHeight;
+      }, 30);
+    }
+
+    function backToConversationsList() {
+      state.activeChatId = null;
+      persistState();
+      renderChatView();
+    }
+
+    function renderConversationMessages(chatId) {
+      const room = state.chats.find(c => c.id === chatId);
+      if (!room) return;
+      document.getElementById('activeChatAvatar').textContent = getInitials(room.name);
+      document.getElementById('activeChatName').textContent = room.name;
+
+      const box = document.getElementById('activeChatMessages');
+      box.innerHTML = room.messages.map(m => {
+        const photoHtml = m.image ? `<img src="${escapeHtml(m.image)}" alt="Attachment" class="rounded-2xl max-h-56 object-cover mb-2 border border-[#262B38]" />` : '';
+        const voiceHtml = m.voiceDuration ? `
+          <div class="flex items-center gap-2.5 py-1">
+            <span class="w-8 h-8 rounded-full bg-[#D4AF37] text-[#050507] flex items-center justify-center text-xs font-extrabold">▶</span>
+            <span class="text-xs font-mono">Voice Note · ${escapeHtml(m.voiceDuration)}</span>
+          </div>
+        ` : '';
+        const rxHtml = m.reaction ? `<span class="ml-2 px-2 py-0.5 rounded-full bg-[#161922] border border-[#262B38] text-xs">${escapeHtml(m.reaction)}</span>` : '';
+
+        if (m.incoming) {
+          return `
+            <div class="flex flex-col items-start max-w-[82%]">
+              <span class="text-xs text-[#94A3B8] mb-1 px-1">${escapeHtml(m.sender)}</span>
+              <div class="px-4 py-3 rounded-2xl rounded-tl-sm bg-[#0E1015] border border-[#262B38] text-sm text-[#F8FAFC]">
+                ${photoHtml}
+                ${voiceHtml}
+                ${m.text ? `<span>${escapeHtml(m.text)}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-2 mt-1 px-1 text-xs text-[#94A3B8]">
+                <span>${escapeHtml(m.time)}</span>
+                <button type="button" onclick="toggleChatReaction('${room.id}', '${m.id}')" class="text-[#D4AF37] font-semibold">React</button>
+                ${rxHtml}
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="flex flex-col items-end ml-auto max-w-[82%]">
+            <div class="px-4 py-3 rounded-2xl rounded-tr-sm bg-[#F8FAFC] text-[#050507] text-sm font-semibold">
+              ${photoHtml}
+              ${voiceHtml}
+              ${m.text ? `<span>${escapeHtml(m.text)}</span>` : ''}
+            </div>
+            <span class="text-xs text-[#94A3B8] mt-1 px-1">${escapeHtml(m.time)} · ✓✓</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleChatReaction(chatId, msgId) {
+      const room = state.chats.find(c => c.id === chatId);
+      const msg = room && room.messages.find(m => m.id === msgId);
+      if (!msg) return;
+      msg.reaction = msg.reaction ? '' : '❤️';
+      persistState();
+      renderConversationMessages(chatId);
+    }
+
+    function sendTextMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatMessageInput');
+      const text = input.value.trim();
+      const room = state.chats.find(c => c.id === state.activeChatId);
+      if (!text || !room) return;
+
+      room.messages.push({
+        id: 'msg-' + Date.now(),
+        sender: state.currentUser.name,
+        text,
+        image: '',
+        voiceDuration: '',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        incoming: false,
+        reaction: ''
+      });
+      input.value = '';
+      persistState();
+      renderConversationMessages(room.id);
+      const box = document.getElementById('activeChatMessages');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function sendPhotoMessage(e) {
+      const file = e.target.files && e.target.files[0];
+      const room = state.chats.find(c => c.id === state.activeChatId);
+      if (!file || !room) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        room.messages.push({
+          id: 'msg-' + Date.now(),
+          sender: state.currentUser.name,
+          text: '',
+          image: String(reader.result || ''),
+          voiceDuration: '',
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          incoming: false,
+          reaction: ''
+        });
+        persistState();
+        renderConversationMessages(room.id);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function sendVoiceNoteMessage() {
+      const room = state.chats.find(c => c.id === state.activeChatId);
+      if (!room) return;
+      room.messages.push({
+        id: 'msg-' + Date.now(),
+        sender: state.currentUser.name,
+        text: '',
+        image: '',
+        voiceDuration: '0:09',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        incoming: false,
+        reaction: ''
+      });
+      persistState();
+      renderConversationMessages(room.id);
+      notifyToast('Voice note sent');
+    }
+
+    // Voice & Video Call Overlay
+    let callClock = null;
+    let callSeconds = 0;
+    let currentCallMode = 'voice';
+    let callMuted = false;
+    let callSpeaker = true;
+    let callCamEnabled = false;
+    let callMediaStream = null;
+
+    async function initiateCall(mode) {
+      const room = state.chats.find(c => c.id === state.activeChatId);
+      if (!room) return;
+
+      currentCallMode = mode;
+      callSeconds = 0;
+      callMuted = false;
+      callSpeaker = true;
+      callCamEnabled = mode === 'video';
+
+      document.getElementById('callSessionBadge').textContent = mode === 'video' ? 'Video Call' : 'Voice Call';
+      document.getElementById('callSessionPeerName').textContent = room.name;
+      document.getElementById('callSessionAvatar').textContent = getInitials(room.name);
+      document.getElementById('callSessionTimer').textContent = '00:00 · Connected';
+      document.getElementById('callMuteControl').textContent = 'Mute';
+      document.getElementById('callSpeakerControl').textContent = 'Speaker';
+      document.getElementById('callSessionModal').classList.remove('hidden');
+
+      await updateCallVideoPreview();
+
+      clearInterval(callClock);
+      callClock = setInterval(() => {
+        callSeconds += 1;
+        const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+        const s = String(callSeconds % 60).padStart(2, '0');
+        document.getElementById('callSessionTimer').textContent = `${m}:${s} · Connected`;
+      }, 1000);
+    }
+
+    async function updateCallVideoPreview() {
+      if (callMediaStream) {
+        callMediaStream.getTracks().forEach(t => t.stop());
+        callMediaStream = null;
+      }
+      const vid = document.getElementById('callSessionVideo');
+      const card = document.getElementById('callSessionAudioCard');
+      const hint = document.getElementById('callSessionStatusHint');
+
+      if (!callCamEnabled) {
+        vid.classList.add('hidden');
+        card.classList.remove('hidden');
+        hint.textContent = callMuted ? 'Microphone muted' : 'Encrypted audio active';
+        return;
+      }
+
+      try {
+        callMediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+        vid.srcObject = callMediaStream;
+        vid.classList.remove('hidden');
+        card.classList.add('hidden');
+      } catch (err) {
+        vid.classList.add('hidden');
+        card.classList.remove('hidden');
+        hint.textContent = 'Video preview simulated';
+      }
+    }
+
+    function toggleCallMute() {
+      callMuted = !callMuted;
+      if (callMediaStream) callMediaStream.getAudioTracks().forEach(t => { t.enabled = !callMuted; });
+      document.getElementById('callMuteControl').textContent = callMuted ? 'Unmute' : 'Mute';
+      notifyToast(callMuted ? 'Muted' : 'Unmuted');
+    }
+
+    function toggleCallSpeaker() {
+      callSpeaker = !callSpeaker;
+      document.getElementById('callSpeakerControl').textContent = callSpeaker ? 'Speaker' : 'Earpiece';
+    }
+
+    async function toggleCallCamera() {
+      callCamEnabled = !callCamEnabled;
+      currentCallMode = callCamEnabled ? 'video' : 'voice';
+      document.getElementById('callSessionBadge').textContent = callCamEnabled ? 'Video Call' : 'Voice Call';
+      await updateCallVideoPreview();
+    }
+
+    function hangupCallSession() {
+      clearInterval(callClock);
+      callClock = null;
+      if (callMediaStream) {
+        callMediaStream.getTracks().forEach(t => t.stop());
+        callMediaStream = null;
+      }
+      document.getElementById('callSessionModal').classList.add('hidden');
+
+      const room = state.chats.find(c => c.id === state.activeChatId);
+      if (room) {
+        const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+        const s = String(callSeconds % 60).padStart(2, '0');
+        room.messages.push({
+          id: 'msg-' + Date.now(),
+          sender: state.currentUser.name,
+          text: `${currentCallMode === 'video' ? '📹 Video call' : '📞 Voice call'} (${m}:${s})`,
+          image: '',
+          voiceDuration: '',
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          incoming: false,
+          reaction: ''
+        });
+        persistState();
+        if (state.activeTab === 'chat') renderConversationMessages(room.id);
+      }
+      notifyToast('Call ended');
+    }
+
+    // ==================== AI ASSISTANT DRAWER ====================
+    function openAiDrawer() {
+      renderAiStream();
+      document.getElementById('aiAssistantDrawer').classList.remove('hidden');
+    }
+
+    function closeAiDrawer() {
+      document.getElementById('aiAssistantDrawer').classList.add('hidden');
+    }
+
+    function renderAiStream() {
+      const box = document.getElementById('aiMessagesContainer');
+      if (!box) return;
+      box.innerHTML = state.aiMessages.map(m => {
+        if (m.role === 'user') {
+          return `<div class="flex justify-end"><div class="max-w-[82%] px-4 py-3 rounded-2xl rounded-tr-sm bg-[#D4AF37] text-[#050507] text-sm font-bold">${escapeHtml(m.text)}</div></div>`;
+        }
+        return `<div class="flex justify-start"><div class="max-w-[88%] px-4 py-3 rounded-2xl rounded-tl-sm bg-[#161922] border border-[#262B38] text-sm text-[#F8FAFC] leading-relaxed whitespace-pre-line">${escapeHtml(m.text)}</div></div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function askAiQuick(prompt) {
+      const q = prompt.toLowerCase();
+      let reply = `Here is a concise idea for "${prompt}":\n• Keep the layout clean and spacious.\n• Highlight one strong visual or thought.`;
+
+      if (q.includes('caption')) {
+        reply = `Caption Suggestions:\n1. "Quiet luxury in every frame. ✨"\n2. "Less clutter, more clarity on ${state.brand.name}."\n3. "Evening light & focused energy."`;
+      } else if (q.includes('bio')) {
+        reply = `Profile Bio Ideas:\n• "Visual storyteller · Minimalist spaces & daily frames."\n• "Creating with clarity on ${state.brand.name}."`;
+      } else if (q.includes('reply')) {
+        reply = `Smart Reply Options:\n• "Looks super clean! Let's catch up soon."\n• "Love the contrast on this shot ✨"\n• "Available for a quick call whenever you're ready."`;
+      }
+
+      state.aiMessages.push({ role: 'user', text: prompt }, { role: 'ai', text: reply });
+      persistState();
+      renderAiStream();
+    }
+
+    function submitAiMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('aiQuestionInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      askAiQuick(text);
+    }
+
+    // ==================== PROFILE / ACCOUNT TAB ====================
+    function renderProfileView() {
+      const u = state.currentUser;
+      const avatarBox = document.getElementById('profileAvatarBox');
+      if (u.avatar) {
+        avatarBox.innerHTML = `<img src="${escapeHtml(u.avatar)}" alt="" class="w-full h-full object-cover" />`;
+      } else {
+        avatarBox.textContent = getInitials(u.name);
+      }
+
+      document.getElementById('profileDisplayName').textContent = u.name;
+      document.getElementById('profileHandleText').textContent = u.handle;
+      document.getElementById('profileBioText').textContent = u.bio || '';
+      document.getElementById('profileDemoChip').classList.toggle('hidden', !state.isDemo);
+      document.getElementById('profileBadgesContainer').innerHTML = renderBadgesForMember(u.id);
+
+      const myPosts = state.posts.filter(p => p.authorId === u.id);
+      const savedPosts = state.posts.filter(p => p.saved);
+      const followingCount = state.members.filter(m => m.following).length;
+
+      document.getElementById('statPostsCount').textContent = myPosts.length;
+      document.getElementById('statFollowingCount').textContent = followingCount;
+
+      document.getElementById('editProfileName').value = u.name;
+      document.getElementById('editProfileHandle').value = u.handle;
+      document.getElementById('editProfileBio').value = u.bio || '';
+
+      const container = document.getElementById('profilePostsContainer');
+      const activeList = state.profileSubTab === 'saved' ? savedPosts : myPosts;
+      container.innerHTML = activeList.length
+        ? activeList.map(p => createPostCardMarkup(p)).join('')
+        : `<div class="pv-card p-8 text-center text-sm text-[#94A3B8]">No posts in this section yet.</div>`;
+    }
+
+    function toggleProfileEditForm() {
+      document.getElementById('profileEditForm').classList.toggle('hidden');
+    }
+
+    function saveProfileEdit(e) {
+      e.preventDefault();
+      const name = document.getElementById('editProfileName').value.trim();
+      const rawH = document.getElementById('editProfileHandle').value.trim();
+      const handle = rawH.startsWith('@') ? rawH : `@${rawH}`;
+      const bio = document.getElementById('editProfileBio').value.trim();
+      if (!name) return;
+
+      state.currentUser.name = name;
+      state.currentUser.handle = handle;
+      state.currentUser.bio = bio;
+
+      const member = state.members.find(m => m.id === state.currentUser.id);
+      if (member) {
+        member.name = name;
+        member.handle = handle;
+        member.bio = bio;
+      }
+
+      document.getElementById('profileEditForm').classList.add('hidden');
+      persistState();
+      syncEntryAndHeader();
+      renderProfileView();
+      notifyToast('Profile updated');
+    }
+
+    function switchProfileSubTab(sub) {
+      state.profileSubTab = sub;
+      persistState();
+      const mineBtn = document.getElementById('profTabMine');
+      const savedBtn = document.getElementById('profTabSaved');
+      if (sub === 'saved') {
+        savedBtn.className = 'flex-1 h-12 rounded-2xl bg-[#F8FAFC] text-[#050507] text-sm font-extrabold transition';
+        mineBtn.className = 'flex-1 h-12 rounded-2xl bg-[#0E1015] text-[#94A3B8] border border-[#262B38] text-sm font-bold transition';
+      } else {
+        mineBtn.className = 'flex-1 h-12 rounded-2xl bg-[#F8FAFC] text-[#050507] text-sm font-extrabold transition';
+        savedBtn.className = 'flex-1 h-12 rounded-2xl bg-[#0E1015] text-[#94A3B8] border border-[#262B38] text-sm font-bold transition';
+      }
+      renderProfileView();
+    }
+
+    // ==================== OWNER CONTROL CENTER ====================
+    function openOwnerConsoleModal() {
+      if (!state.isOwner) {
+        openOwnerGateModal();
+        return;
+      }
+      renderOwnerConsoleContents();
+      document.getElementById('ownerConsoleModal').classList.remove('hidden');
+    }
+
+    function closeOwnerConsoleModal() {
+      document.getElementById('ownerConsoleModal').classList.add('hidden');
+    }
+
+    function renderOwnerConsoleContents() {
+      document.getElementById('ownerBrandNameField').value = state.brand.name || 'PulseVault';
+      document.getElementById('ownerBrandTaglineField').value = state.brand.tagline || '';
+      document.getElementById('ownerBrandEmblemSelect').value = state.brand.emblem || 'PV';
+      document.getElementById('ownerNoticeInput').value = state.globalNotice || '';
+
+      // Active Badges
+      const badgesList = document.getElementById('ownerActiveBadgesList');
+      badgesList.innerHTML = state.badges.length
+        ? state.badges.map(b => `
+            <div class="p-3 rounded-xl bg-[#050507] border border-[#262B38] flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-bold border ${getBadgeToneClasses(b.tone)}">${escapeHtml(b.name)}</span>
+              <button type="button" onclick="ownerDeleteSingleBadge('${b.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 text-xs font-bold">Delete</button>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-[#94A3B8]">No badges configured.</p>`;
+
+      // Member Badge Matrix
+      document.getElementById('ownerMemberBadgeMatrix').innerHTML = state.members.map(m => `
+        <div class="p-3 rounded-xl bg-[#050507] border border-[#262B38] space-y-2">
+          <div class="text-xs font-bold text-[#F8FAFC]">${escapeHtml(m.name)} <span class="text-[#94A3B8] font-normal">${escapeHtml(m.handle)}</span></div>
+          <div class="flex flex-wrap gap-2">
+            ${state.badges.map(b => {
+              const assigned = (m.badges || []).includes(b.id);
+              return `
+                <button type="button" onclick="ownerToggleBadgeOnMember('${m.id}', '${b.id}')" class="px-3 py-1 rounded-full text-xs font-bold border transition ${assigned ? getBadgeToneClasses(b.tone) : 'bg-[#161922] text-[#94A3B8] border-[#262B38]'}">
+                  ${assigned ? '✓ ' : '+ '}${escapeHtml(b.name)}
+                </button>
+              `;
+            }).join('') || `<span class="text-xs text-[#94A3B8]">Add a badge above first</span>`}
+          </div>
+        </div>
+      `).join('');
+
+      // Member Impersonation & Ban/Verify
+      document.getElementById('ownerMembersModerationList').innerHTML = state.members.map(m => `
+        <div class="p-3.5 rounded-xl bg-[#050507] border border-[#262B38] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-sm font-extrabold text-[#F8FAFC] truncate">
+              ${escapeHtml(m.name)}
+              ${m.banned ? `<span class="ml-1.5 px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px]">BANNED</span>` : ''}
+            </div>
+            <div class="text-xs text-[#94A3B8] truncate">${escapeHtml(m.handle)}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="impersonateMember('${m.id}')" class="px-3 py-2 rounded-xl bg-[#D4AF37] text-[#050507] text-xs font-extrabold">
+              Inspect
+            </button>
+            <button type="button" onclick="ownerToggleBanMember('${m.id}')" class="px-3 py-2 rounded-xl text-xs font-bold border ${m.banned ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-rose-500/15 text-rose-300 border-rose-500/40'}">
+              ${m.banned ? 'Unban' : 'Ban'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      // Stories & Posts Moderation
+      document.getElementById('ownerStoriesModerationList').innerHTML = state.stories.length
+        ? state.stories.map(s => `
+            <div class="p-3 rounded-xl bg-[#050507] border border-[#262B38] flex items-center justify-between gap-2 text-xs">
+              <span class="truncate text-[#E2E8F0]"><strong>${escapeHtml(s.authorName)}:</strong> ${escapeHtml(s.caption)}</span>
+              <button type="button" onclick="ownerRemoveStory('${s.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 font-bold shrink-0">Delete</button>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-[#94A3B8]">No active stories.</p>`;
+
+      document.getElementById('ownerPostsModerationList').innerHTML = state.posts.length
+        ? state.posts.map(p => `
+            <div class="p-3 rounded-xl bg-[#050507] border border-[#262B38] flex items-center justify-between gap-2 text-xs">
+              <span class="truncate text-[#E2E8F0]"><strong>${escapeHtml(p.authorName)}:</strong> ${escapeHtml(p.caption)}</span>
+              <button type="button" onclick="removePost('${p.id}'); renderOwnerConsoleContents()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 font-bold shrink-0">Delete</button>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-[#94A3B8]">No posts.</p>`;
+    }
+
+    function ownerApplyBrandSettings(e) {
+      e.preventDefault();
+      if (!state.isOwner) return;
+      state.brand.name = document.getElementById('ownerBrandNameField').value.trim() || 'PulseVault';
+      state.brand.tagline = document.getElementById('ownerBrandTaglineField').value.trim() || 'Spacious Social';
+      state.brand.emblem = document.getElementById('ownerBrandEmblemSelect').value || 'PV';
+      persistState();
+      syncBrandingUI();
+      notifyToast(`Brand updated to "${state.brand.name}"`);
+    }
+
+    function ownerUploadCustomLogo(e) {
+      if (!state.isOwner) return;
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.brand.logoImage = String(reader.result || '');
+        persistState();
+        syncBrandingUI();
+        notifyToast('Custom logo applied');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function ownerResetLogoImage() {
+      if (!state.isOwner) return;
+      state.brand.logoImage = '';
+      persistState();
+      syncBrandingUI();
+      notifyToast('Switched to vector emblem');
+    }
+
+    function ownerCreateBadge(e) {
+      e.preventDefault();
+      if (!state.isOwner) return;
+      const name = document.getElementById('ownerBadgeTitleInput').value.trim();
+      const tone = document.getElementById('ownerBadgeToneSelect').value;
+      if (!name) return;
+      state.badges.push({ id: 'b-' + Date.now(), name, tone });
+      document.getElementById('ownerBadgeTitleInput').value = '';
+      persistState();
+      renderOwnerConsoleContents();
+      notifyToast(`Badge "${name}" created`);
+    }
+
+    function ownerDeleteSingleBadge(badgeId) {
+      if (!state.isOwner) return;
+      state.badges = state.badges.filter(b => b.id !== badgeId);
+      state.members.forEach(m => { m.badges = (m.badges || []).filter(id => id !== badgeId); });
+      state.currentUser.badges = (state.currentUser.badges || []).filter(id => id !== badgeId);
+      persistState();
+      renderOwnerConsoleContents();
+      renderFeedStream();
+      notifyToast('Badge deleted');
+    }
+
+    function ownerClearAllBadges() {
+      if (!state.isOwner) return;
+      state.badges = [];
+      state.members.forEach(m => { m.badges = []; });
+      state.currentUser.badges = [];
+      persistState();
+      renderOwnerConsoleContents();
+      renderFeedStream();
+      notifyToast('All badges deleted');
+    }
+
+    function ownerToggleBadgeOnMember(memberId, badgeId) {
+      if (!state.isOwner) return;
+      const m = state.members.find(x => x.id === memberId);
+      if (!m) return;
+      m.badges = m.badges || [];
+      if (m.badges.includes(badgeId)) {
+        m.badges = m.badges.filter(id => id !== badgeId);
+      } else {
+        m.badges.push(badgeId);
+      }
+      if (state.currentUser.id === m.id) {
+        state.currentUser.badges = [...m.badges];
+      }
+      persistState();
+      renderOwnerConsoleContents();
+      renderFeedStream();
+    }
+
+    function impersonateMember(memberId) {
+      if (!state.isOwner) return;
+      const target = state.members.find(m => m.id === memberId);
+      if (!target) return;
+      state.impersonatingUserId = target.id;
+      state.currentUser = { ...target };
+      persistState();
+      closeOwnerConsoleModal();
+      syncEntryAndHeader();
+      navigateTo('profile');
+      notifyToast(`Inspecting ${target.name}`);
+    }
+
+    function exitImpersonationMode() {
+      if (!state.isOwner) return;
+      state.impersonatingUserId = null;
+      state.currentUser = { ...(state.members[0] || state.currentUser) };
+      persistState();
+      syncEntryAndHeader();
+      openOwnerConsoleModal();
+      notifyToast('Returned to Owner view');
+    }
+
+    function ownerToggleBanMember(memberId) {
+      if (!state.isOwner) return;
+      const m = state.members.find(x => x.id === memberId);
+      if (!m) return;
+      m.banned = !m.banned;
+      persistState();
+      renderOwnerConsoleContents();
+      notifyToast(m.banned ? `${m.name} suspended` : `${m.name} restored`);
+    }
+
+    function ownerRemoveStory(storyId) {
+      if (!state.isOwner) return;
+      state.stories = state.stories.filter(s => s.id !== storyId);
+      persistState();
+      renderOwnerConsoleContents();
+      renderStoriesRail();
+      notifyToast('Story removed');
+    }
+
+    function ownerSetGlobalNotice(e) {
+      e.preventDefault();
+      if (!state.isOwner) return;
+      state.globalNotice = document.getElementById('ownerNoticeInput').value.trim();
+      state.globalNoticeDismissed = false;
+      persistState();
+      syncEntryAndHeader();
+      notifyToast('Announcement updated');
+    }
+
+    async function ownerUpdateSecurityHashes(e) {
+      e.preventDefault();
+      if (!state.isOwner) return;
+      const newPin = document.getElementById('ownerNewPinField').value.trim();
+      const newPass = document.getElementById('ownerNewPasscodeField').value.trim();
+      if (!/^\d{6}$/.test(newPin) || newPass.length < 8) {
+        notifyToast('Use a 6-digit PIN and 8+ character passcode');
+        return;
+      }
+      state.pinHash = await sha256Hex(newPin);
+      state.passHash = await sha256Hex(newPass);
+      document.getElementById('ownerNewPinField').value = '';
+      document.getElementById('ownerNewPasscodeField').value = '';
+      persistState();
+      notifyToast('SHA-256 Owner credentials updated');
+    }
+
+    // ==================== BOOTSTRAP ====================
+    function renderAllViews() {
+      syncBrandingUI();
+      syncEntryAndHeader();
+      renderStoriesRail();
+      renderFeedStream();
+      renderExploreView();
+      renderChatView();
+      renderProfileView();
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await ensureDefaultHashes();
+        renderAllViews();
+        if (state.isEntered) {
+          navigateTo(state.activeTab || 'feed');
+        }
+      } catch (err) {
+        console.error('Recovery triggered:', err);
+        localStorage.removeItem(STATE_KEY);
+        state = buildDefaultState();
+        await ensureDefaultHashes();
+        renderAllViews();
+      }
+    });
+  </script>
+</body>
+</html>
